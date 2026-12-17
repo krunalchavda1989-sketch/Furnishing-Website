@@ -79,3 +79,12 @@ test('Deployment & Secrets: .env.example and public/.htaccess follow security ru
   assert.ok(htaccess.includes('X-Frame-Options'), 'Missing X-Frame-Options header');
   assert.ok(htaccess.includes('Content-Security-Policy'), 'Missing Content-Security-Policy header');
 });
+
+test('Spam Protection: ContactPage integrates SpamCaptcha and honeypot verification', () => {
+  const contactTsx = read('src/pages/ContactPage.tsx');
+  const captchaTsx = read('src/components/ui/SpamCaptcha.tsx');
+  assert.ok(contactTsx.includes('SpamCaptcha'), 'ContactPage must render SpamCaptcha');
+  assert.ok(contactTsx.includes('captchaVerified'), 'ContactPage must enforce captchaVerified');
+  assert.ok(captchaTsx.includes('canvasRef'), 'SpamCaptcha must render challenge on canvas');
+  assert.ok(captchaTsx.includes('companyWebsite'), 'SpamCaptcha must include honeypot field');
+});

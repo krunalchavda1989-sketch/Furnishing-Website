@@ -31,6 +31,7 @@ import {
   DEFAULT_SITE_SETTINGS
 } from '../lib/supabase';
 import { useToast } from '../components/ui/ToastNotification';
+import { SpamCaptcha } from '../components/ui/SpamCaptcha';
 
 interface ContactPageProps {
   siteSettings?: SiteSettings;
@@ -46,6 +47,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [selectedShowroomIndex, setSelectedShowroomIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [captchaResetSignal, setCaptchaResetSignal] = useState(0);
+  const [formLoadedAt] = useState(() => Date.now());
   const { showToast } = useToast();
 
   const [formState, setFormState] = useState({
@@ -112,6 +117,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     e.preventDefault();
     if (!formState.fullName || !formState.email) return;
 
+    // Silent bot trap
+    if (honeypot.trim() !== '') {
+      setSubmitted(true);
+      return;
+    }
+
+    if (Date.now() - formLoadedAt < 1500) {
+      showToast('Verification Required', 'Please complete the human verification check before submitting.', 'error');
+      return;
+    }
+
+    if (!captchaVerified) {
+      showToast('CAPTCHA Required', 'Please enter the correct answer for the human verification challenge.', 'error');
+      return;
+    }
+
     const lastSubmit = Number(sessionStorage.getItem('atelier_last_inquiry_ts') || '0');
     if (Date.now() - lastSubmit < 30000) {
       showToast('Please Wait', 'Please wait 30 seconds before submitting another inquiry.', 'info');
@@ -135,6 +156,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
     sessionStorage.setItem('atelier_last_inquiry_ts', String(Date.now()));
     setIsSubmitting(false);
+    setCaptchaVerified(false);
+    setHoneypot('');
+    setCaptchaResetSignal((prev) => prev + 1);
     showToast('Inquiry Submitted', 'Our head drapery specialist will contact you within 24 hours.', 'success');
     setSubmitted(true);
   };
@@ -535,9 +559,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   />
                 </div>
 
+                <SpamCaptcha
+                  onVerifyChange={setCaptchaVerified}
+                  honeypotValue={honeypot}
+                  onHoneypotChange={setHoneypot}
+                  resetSignal={captchaResetSignal}
+                />
+
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !captchaVerified}
                   className="w-full py-4 rounded-full bg-[#C9A56A] text-[#0F1714] font-bold uppercase tracking-widest text-xs hover:bg-[#E6C894] transition-all flex items-center justify-center space-x-2 shadow-xl disabled:opacity-50 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
