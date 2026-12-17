@@ -683,18 +683,20 @@ ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS public.collections (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
-  number TEXT NOT NULL,
   title TEXT NOT NULL,
   subtitle TEXT DEFAULT '',
   description TEXT NOT NULL,
   hero_image TEXT,
-  craft_origin TEXT DEFAULT 'Ahmedabad',
-  material_highlight TEXT DEFAULT '',
   "order" INT DEFAULT 1,
   is_visible BOOLEAN DEFAULT true,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Drop deprecated collection columns if upgrading an existing database
+ALTER TABLE public.collections DROP COLUMN IF EXISTS number;
+ALTER TABLE public.collections DROP COLUMN IF EXISTS craft_origin;
+ALTER TABLE public.collections DROP COLUMN IF EXISTS material_highlight;
 
 ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select collections" ON public.collections;
@@ -703,83 +705,65 @@ DROP POLICY IF EXISTS "Admin modify collections" ON public.collections;
 CREATE POLICY "Admin modify collections" ON public.collections FOR ALL USING (true);
 
 -- Seed Core 6 Collections (Storefront Architecture)
-INSERT INTO public.collections (id, slug, number, title, subtitle, description, hero_image, craft_origin, material_highlight, "order", is_visible)
+INSERT INTO public.collections (id, slug, title, subtitle, description, hero_image, "order", is_visible)
 VALUES
 (
   'drapes-curtains',
   'drapes-curtains',
-  '01',
   'Drapes & Curtains',
   'Architectural Window Treatments & Sheers',
   'Beautifully tailored window treatments that create the perfect balance of privacy, light and elegance. Explore sheer curtains, statement drapes, layered treatments and bespoke designs.',
   'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad & Como, Italy',
-  'Acoustic Sheers, Belgian Linen & Pure Silk Drapes',
   1,
   true
 ),
 (
   'upholstery-fabrics',
   'upholstery-fabrics',
-  '02',
   'Upholstery & Fabrics',
   'Textured Bouclés, Mohair Velvets & Fine Weaves',
   'Discover an inspiring selection of textures, colours and fabrics designed to bring comfort, sophistication and personality to your furniture and interiors.',
   'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad & Flanders, Belgium',
-  'Flanders Flax Linen, Mohair Velvet & Bouclé',
   2,
   true
 ),
 (
   'wallpapers-wallcoverings',
   'wallpapers-wallcoverings',
-  '03',
   'Wallpapers & Wallcoverings',
   'Curated Wallcoverings & Textured Reliefs',
   'Create distinctive spaces with curated wallcoverings, from subtle textures and timeless patterns to expressive statement designs.',
   'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad & Lyons, France',
-  'Hand-Painted Silk, Grasscloth & Metallic Reliefs',
   3,
   true
 ),
 (
   'rugs-carpets',
   'rugs-carpets',
-  '04',
   'Rugs & Carpets',
   'Hand-Knotted Floor Coverings & Broadloom',
   'Add warmth, texture and character to your interiors with rugs that complement your aesthetic and bring the entire space together.',
   'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad & Kathmandu, Nepal',
-  'Himalayan Wool, Botanical Silk & Wilton Broadloom',
   4,
   true
 ),
 (
   'mattresses-sleep-comfort',
   'mattresses-sleep-comfort',
-  '05',
   'Mattresses & Sleep Comfort',
   'Ergonomic Support & Restorative Craftsmanship',
   'Experience comfort designed around the way you rest. Explore our mattress solutions, bringing together everyday support and thoughtful craftsmanship.',
   'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad & Milan, Italy',
-  'Natural Latex, Pocket Springs & Pure Wool Quilting',
   5,
   true
 ),
 (
   'custom-furnishing-solutions',
   'custom-furnishing-solutions',
-  '06',
   'Custom Furnishing Solutions',
   'Concept-to-Finish Bespoke Design & Curation',
   'From concept to finishing touches, discover personalised furnishing solutions thoughtfully developed to suit your space, preferences and lifestyle.',
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
-  'Ahmedabad Atelier',
-  'Personalised Selections & Master Finishing Touches',
   6,
   true
 )
@@ -788,8 +772,6 @@ ON CONFLICT (id) DO UPDATE SET
   subtitle = EXCLUDED.subtitle,
   description = EXCLUDED.description,
   hero_image = EXCLUDED.hero_image,
-  craft_origin = EXCLUDED.craft_origin,
-  material_highlight = EXCLUDED.material_highlight,
   "order" = EXCLUDED."order",
   is_visible = EXCLUDED.is_visible,
   updated_at = timezone('utc'::text, now());

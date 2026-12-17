@@ -438,12 +438,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [showEditCollectionModal, setShowEditCollectionModal] = useState(false);
   const [showAddCollectionModal, setShowAddCollectionModal] = useState(false);
   const [newCollectionForm, setNewCollectionForm] = useState({
-    number: '',
     id: '',
     title: '',
     subtitle: '',
-    craftOrigin: 'Ahmedabad Atelier',
-    materialHighlight: '',
     tagline: '',
     heroImage: '',
     description: ''
@@ -602,7 +599,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
 
 
-  // Add Product Form State
+  // Add / Edit Product Form State
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [showEditProductModal, setShowEditProductModal] = useState(false);
   const [newProductForm, setNewProductForm] = useState({
     name: '',
     categorySlug: 'drapes-curtains' as CategorySlug,
@@ -931,14 +930,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Collection Architecture Handlers
   const openAddCollectionModal = () => {
-    const nextNum = String(collectionsList.length + 1).padStart(2, '0');
     setNewCollectionForm({
-      number: nextNum,
       id: '',
       title: '',
       subtitle: '',
-      craftOrigin: 'Ahmedabad Atelier',
-      materialHighlight: '',
       tagline: '',
       heroImage: '',
       description: ''
@@ -963,22 +958,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const slug = (newCollectionForm.id.trim()
       ? generateUniqueCollectionSlug(newCollectionForm.id, existingIds)
       : generateUniqueCollectionSlug(trimmedTitle, existingIds)) as CategorySlug;
-    const displayNum =
-      newCollectionForm.number.trim() || String(collectionsList.length + 1).padStart(2, '0');
-    const craftOrigin = newCollectionForm.craftOrigin.trim() || 'Ahmedabad Atelier';
-    const subtitle = newCollectionForm.subtitle.trim() || craftOrigin;
+    const subtitle = newCollectionForm.subtitle.trim() || 'Bespoke Collection';
 
     const newCollection: CategoryInfo = {
       id: slug,
-      number: displayNum,
       title: trimmedTitle,
       subtitle,
       description: trimmedDesc,
       heroImage: newCollectionForm.heroImage,
-      materialHighlight:
-        newCollectionForm.materialHighlight.trim() ||
-        'Curated Atelier Textiles & Bespoke Craftsmanship',
-      craftOrigin,
       tagline: newCollectionForm.tagline.trim() || trimmedTitle,
       order: collectionsList.length + 1,
       isVisible: true
@@ -989,7 +976,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setShowAddCollectionModal(false);
     showToast(
       'Collection Added',
-      `"${displayNum}. ${trimmedTitle}" added to Our Collections architecture.`,
+      `"${trimmedTitle}" added to Our Collections architecture.`,
       'add'
     );
 
@@ -997,7 +984,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       updated,
       user.email,
       'COLLECTION_CREATED',
-      `Created collection "${displayNum}. ${trimmedTitle}" (${slug})`
+      `Created collection "${trimmedTitle}" (${slug})`
     );
     const updatedLogs = await fetchAdminAuditLogsFromSupabase();
     setAuditLogs(updatedLogs);
@@ -1011,22 +998,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       return;
     }
 
-    const updated = collectionsList.map((col, idx) =>
+    const updated = collectionsList.map((col) =>
       col.id === editingCollection.id
         ? {
             ...editingCollection,
-            number:
-              editingCollection.number && editingCollection.number.trim()
-                ? editingCollection.number.trim()
-                : String(idx + 1).padStart(2, '0'),
             title: editingCollection.title.trim(),
-            craftOrigin: editingCollection.craftOrigin.trim() || 'Ahmedabad Atelier',
-            subtitle:
-              editingCollection.subtitle?.trim() ||
-              editingCollection.craftOrigin.trim() ||
-              'Bespoke Collection',
-            materialHighlight:
-              editingCollection.materialHighlight?.trim() || 'Curated Atelier Finishes',
+            subtitle: editingCollection.subtitle?.trim() || 'Bespoke Collection',
             description: editingCollection.description.trim()
           }
         : col
@@ -1059,7 +1036,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           .filter((col) => col.id !== id)
           .map((col, idx) => ({
             ...col,
-            number: col.number && col.number.trim() ? col.number : String(idx + 1).padStart(2, '0'),
             order: idx + 1
           }));
         setCollectionsList(remaining);
@@ -1163,6 +1139,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       widthOrDimensions: '140 cm width',
       image: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&q=80&w=1200'
     });
+  };
+
+  // Open Edit Product Modal
+  const openEditProductModal = (prod: Product) => {
+    setEditingProduct({ ...prod });
+    setShowEditProductModal(true);
+  };
+
+  // Update Product Handler
+  const handleUpdateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProduct || !editingProduct.name.trim() || !editingProduct.materialComposition.trim()) return;
+
+    const catObj =
+      collectionsList.find((c) => c.id === editingProduct.categorySlug) ||
+      CATEGORIES_DATA[editingProduct.categorySlug] ||
+      collectionsList[0] ||
+      CATEGORIES_DATA['drapes-curtains'];
+
+    const updatedProd: Product = {
+      ...editingProduct,
+      name: editingProduct.name.trim(),
+      categoryName: catObj.title,
+      materialComposition: editingProduct.materialComposition.trim(),
+      origin: editingProduct.origin.trim(),
+      widthOrDimensions: editingProduct.widthOrDimensions.trim(),
+      shortDescription:
+        editingProduct.shortDescription?.trim() ||
+        `${editingProduct.name.trim()} crafted in ${editingProduct.origin.trim()}`,
+      galleryImages: editingProduct.image ? [editingProduct.image] : editingProduct.galleryImages
+    };
+
+    setProductsList((prev) => prev.map((p) => (p.id === updatedProd.id ? updatedProd : p)));
+    setShowEditProductModal(false);
+    setEditingProduct(null);
+    showToast('Product Updated', `"${updatedProd.name}" updated in catalog archives.`, 'success');
+
+    if (isSupabaseConfigured) {
+      await createProductInSupabase(updatedProd, user.email);
+      const updatedLogs = await fetchAdminAuditLogsFromSupabase();
+      setAuditLogs(updatedLogs);
+    }
   };
 
   // Delete Product Handler with Custom Alert Dialog
@@ -2967,11 +2985,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {collectionsList.map((col, idx) => {
-                    const displayNum =
-                      col.number && col.number.trim()
-                        ? col.number.trim()
-                        : String(idx + 1).padStart(2, '0');
+                  {collectionsList.map((col) => {
                     const matchingCount = productsList.filter(
                       (p) => p.categorySlug === col.id || p.categoryName === col.title
                     ).length;
@@ -2982,10 +2996,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="p-5 sm:p-6 rounded-2xl bg-[#0F1714]/75 border border-white/10 hover:border-[#C9A56A]/60 transition-all flex flex-col justify-between space-y-4 group shadow-lg"
                       >
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="w-8 h-8 rounded-full bg-[#C9A56A] text-[#0F1714] font-serif font-bold text-xs flex items-center justify-center shadow">
-                              {displayNum}
-                            </span>
+                          <div className="flex items-center justify-end">
                             <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                               {matchingCount} {matchingCount === 1 ? 'Product' : 'Products'} Active
                             </span>
@@ -2999,11 +3010,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             />
                             <div>
                               <h4 className="font-serif text-lg text-white group-hover:text-[#C9A56A] transition-colors leading-snug">
-                                {displayNum}. {col.title}
+                                {col.title}
                               </h4>
-                              <span className="text-[11px] text-[#C9A56A] font-medium block">
-                                {col.craftOrigin}
-                              </span>
+                              {col.subtitle && (
+                                <span className="text-[11px] text-[#C9A56A] font-medium block">
+                                  {col.subtitle}
+                                </span>
+                              )}
                             </div>
                           </div>
 
@@ -3027,7 +3040,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => {
-                                setEditingCollection({ ...col, number: displayNum });
+                                setEditingCollection({ ...col });
                                 setShowEditCollectionModal(true);
                               }}
                               className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition-all border border-white/10 flex items-center space-x-1.5 cursor-pointer"
@@ -3089,7 +3102,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </option>
                     {collectionsList.map((cat) => (
                       <option key={cat.id} value={cat.id} className="bg-[#163129] text-white">
-                        {cat.number ? `${cat.number}. ` : ''}{cat.title}
+                        {cat.title}
                       </option>
                     ))}
                   </select>
@@ -3134,6 +3147,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </span>
                         </td>
                         <td className="p-4 text-right space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditProductModal(prod)}
+                            className="p-1.5 rounded-lg bg-white/5 hover:bg-[#C9A56A]/20 text-[#C9A56A] transition-all border border-[#C9A56A]/30 cursor-pointer"
+                            title="Edit Product"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             onClick={() => handleDeleteProduct(prod.id, prod.name)}
                             className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 transition-all border border-red-500/30 cursor-pointer"
@@ -8127,18 +8148,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <form onSubmit={handleCreateCollection} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Number</label>
-                  <input
-                    type="text"
-                    value={newCollectionForm.number}
-                    onChange={(e) => setNewCollectionForm({ ...newCollectionForm, number: e.target.value })}
-                    placeholder="e.g. 07"
-                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
-                  />
-                </div>
-                <div className="sm:col-span-2">
                   <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Collection Title *</label>
                   <input
                     type="text"
@@ -8146,19 +8157,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={newCollectionForm.title}
                     onChange={(e) => setNewCollectionForm({ ...newCollectionForm, title: e.target.value })}
                     placeholder="e.g. Sheer Linens & Silk Voiles"
-                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Craft Origin</label>
-                  <input
-                    type="text"
-                    value={newCollectionForm.craftOrigin}
-                    onChange={(e) => setNewCollectionForm({ ...newCollectionForm, craftOrigin: e.target.value })}
-                    placeholder="e.g. Ahmedabad & Como, Italy"
                     className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
                   />
                 </div>
@@ -8229,7 +8227,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div>
                 <h3 className="font-serif text-2xl font-bold text-white">
-                  Edit Collection {editingCollection.number ? `#${editingCollection.number}` : ''}
+                  Edit Collection
                 </h3>
                 <p className="text-xs text-[#E9DFD1]/80">
                   Update collection architecture, title, uploaded artwork, and marketing copy.
@@ -8245,37 +8243,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <form onSubmit={handleSaveCollection} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Number</label>
-                  <input
-                    type="text"
-                    value={editingCollection.number || ''}
-                    onChange={(e) => setEditingCollection({ ...editingCollection, number: e.target.value })}
-                    placeholder="e.g. 01"
-                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
-                  />
-                </div>
-                <div className="sm:col-span-2">
                   <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Collection Title *</label>
                   <input
                     type="text"
                     required
                     value={editingCollection.title}
                     onChange={(e) => setEditingCollection({ ...editingCollection, title: e.target.value })}
-                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Craft Origin</label>
-                  <input
-                    type="text"
-                    value={editingCollection.craftOrigin}
-                    onChange={(e) => setEditingCollection({ ...editingCollection, craftOrigin: e.target.value })}
-                    placeholder="e.g. Ahmedabad & Como, Italy"
                     className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
                   />
                 </div>
@@ -8382,7 +8357,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   >
                     {collectionsList.map((cat) => (
                       <option key={cat.id} value={cat.id} className="bg-[#163129]">
-                        {cat.number ? `${cat.number}. ` : ''}{cat.title}
+                        {cat.title}
                       </option>
                     ))}
                   </select>
@@ -8464,6 +8439,173 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   Save Product to Supabase
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* --- EDIT PRODUCT MODAL --- */}
+      {showEditProductModal && editingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="bg-[#163129] border border-[#C9A56A]/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-5 text-white shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div>
+                <h3 className="font-serif text-2xl font-bold text-white">Edit Product</h3>
+                <p className="text-xs text-[#E9DFD1]">
+                  Update catalog product details synced directly with Supabase `products` table.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEditProductModal(false)}
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateProduct} className="space-y-4 text-xs">
+              <div>
+                <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingProduct.name}
+                  onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                  className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Category</label>
+                  <select
+                    value={editingProduct.categorySlug}
+                    onChange={(e) =>
+                      setEditingProduct({ ...editingProduct, categorySlug: e.target.value as CategorySlug })
+                    }
+                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none cursor-pointer"
+                  >
+                    {collectionsList.map((cat) => (
+                      <option key={cat.id} value={cat.id} className="bg-[#163129]">
+                        {cat.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Price Tier</label>
+                  <select
+                    value={editingProduct.priceCategory}
+                    onChange={(e) =>
+                      setEditingProduct({
+                        ...editingProduct,
+                        priceCategory: e.target.value as Product['priceCategory']
+                      })
+                    }
+                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none cursor-pointer"
+                  >
+                    <option value="Bespoke" className="bg-[#163129]">Bespoke</option>
+                    <option value="Luxury" className="bg-[#163129]">Luxury</option>
+                    <option value="Haute Couture" className="bg-[#163129]">Haute Couture</option>
+                    <option value="Signature" className="bg-[#163129]">Signature</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Material Composition *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingProduct.materialComposition}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, materialComposition: e.target.value })
+                  }
+                  className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Origin</label>
+                  <input
+                    type="text"
+                    value={editingProduct.origin}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, origin: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Dimensions / Width</label>
+                  <input
+                    type="text"
+                    value={editingProduct.widthOrDimensions}
+                    onChange={(e) =>
+                      setEditingProduct({ ...editingProduct, widthOrDimensions: e.target.value })
+                    }
+                    className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1">Short Description</label>
+                <textarea
+                  rows={2}
+                  value={editingProduct.shortDescription}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, shortDescription: e.target.value })
+                  }
+                  className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                />
+              </div>
+
+              <ImageUploader
+                label="Product Photography / Material Image *"
+                helpText="Upload a new image from your computer (JPG, PNG, WEBP) or enter a URL"
+                value={editingProduct.image}
+                onChange={(img) => setEditingProduct({ ...editingProduct, image: img })}
+                aspectRatio="video"
+                presetSuggestions={[
+                  { label: 'Raw Silk Jacquard', url: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&q=80&w=1200' },
+                  { label: 'Florentine Velvet', url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=1200' },
+                  { label: 'Sculpted Bouclé', url: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=1200' },
+                  { label: 'Cashmere Throw', url: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&q=80&w=1200' }
+                ]}
+                required
+              />
+
+              <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditProductModal(false);
+                    handleDeleteProduct(editingProduct.id, editingProduct.name);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-semibold border border-red-500/30 inline-flex items-center space-x-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+
+                <div className="flex items-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowEditProductModal(false)}
+                    className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold hover:bg-white/20 transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-[#C9A56A] text-[#0F1714] text-xs font-bold uppercase tracking-wider hover:bg-[#D4AF37] transition-all shadow-lg cursor-pointer"
+                  >
+                    Save &amp; Update
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -8721,7 +8863,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     >
                       {collectionsList.map((cat) => (
                         <option key={cat.id} value={cat.id} className="bg-[#163129]">
-                          {cat.number ? `${cat.number}. ` : ''}{cat.title}
+                          {cat.title}
                         </option>
                       ))}
                     </select>

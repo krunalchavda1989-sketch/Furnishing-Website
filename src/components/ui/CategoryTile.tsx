@@ -1,6 +1,6 @@
 import React from 'react';
 import type { CategoryInfo, CategorySlug } from '../../types';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface CategoryTileProps {
   category: CategoryInfo;
@@ -23,19 +23,8 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({ category, onClick })
       {/* Dark Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#0F1714] via-[#0F1714]/40 to-black/30 group-hover:via-[#0F1714]/25 transition-all duration-500"></div>
 
-      {/* Top Origin Tag & Collection Number */}
-      <div className="relative top-0 left-0 right-0 p-5 sm:p-6 flex items-center justify-between z-10">
-        <div className="flex items-center space-x-2">
-          {category.number && (
-            <span className="w-8 h-8 rounded-full bg-[#C9A56A] text-[#0F1714] font-serif font-bold text-xs flex items-center justify-center shadow-lg">
-              {category.number}
-            </span>
-          )}
-          <span className="glass-panel-dark px-3 py-1.5 rounded-full text-[10px] uppercase tracking-widest text-[#C9A56A] border border-[#C9A56A]/30 font-medium">
-            {category.craftOrigin}
-          </span>
-        </div>
-
+      {/* Top Action Icon */}
+      <div className="relative top-0 left-0 right-0 p-5 sm:p-6 flex items-center justify-end z-10">
         <div className="w-9 h-9 rounded-full bg-[#0F1714]/70 border border-[#C9A56A]/40 flex items-center justify-center text-[#C9A56A] group-hover:bg-[#C9A56A] group-hover:text-[#0F1714] transition-all transform group-hover:rotate-45">
           <ArrowUpRight className="w-4 h-4" />
         </div>
@@ -43,11 +32,8 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({ category, onClick })
 
       {/* Bottom Content Area */}
       <div className="relative p-6 sm:p-8 z-10 space-y-2.5">
-        <span className="text-xs uppercase tracking-widest text-[#C9A56A] font-medium flex items-center gap-1">
-          <Sparkles className="w-3 h-3" /> {category.materialHighlight}
-        </span>
         <h3 className="font-serif text-2xl sm:text-3xl text-[#E9DFD1] font-normal leading-tight group-hover:text-[#C9A56A] transition-colors">
-          {category.number ? `${category.number}. ${category.title}` : category.title}
+          {category.title}
         </h3>
         <p className="text-xs sm:text-[13px] text-[#A6B5AD] font-light leading-relaxed opacity-95 group-hover:opacity-100 transition-opacity line-clamp-3">
           {category.description}

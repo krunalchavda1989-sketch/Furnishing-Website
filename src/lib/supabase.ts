@@ -2821,13 +2821,9 @@ export const normalizeCollections = (items: CategoryInfo[]): CategoryInfo[] => {
   return items
     .filter((item) => item && item.id && !deletedIds.includes(item.id))
     .map((item, idx) => {
-      const padded = String(idx + 1).padStart(2, '0');
       return {
         ...item,
-        number: item.number && item.number.trim() ? item.number.trim() : padded,
-        subtitle: item.subtitle || item.craftOrigin || 'Bespoke Collection',
-        materialHighlight: item.materialHighlight || item.subtitle || 'Curated Atelier Textiles & Finishes',
-        craftOrigin: item.craftOrigin || 'Ahmedabad Atelier',
+        subtitle: item.subtitle || 'Bespoke Collection',
         tagline: item.tagline || item.title,
         order: item.order ?? idx + 1,
         isVisible: item.isVisible !== false
@@ -2901,13 +2897,10 @@ export const fetchCollectionsFromSupabase = async (): Promise<CategoryInfo[]> =>
       if (!error && data && data.length > 0) {
         const mapped: CategoryInfo[] = data.map((item) => ({
           id: item.slug || item.id,
-          number: item.number || '',
           title: item.title,
           subtitle: item.subtitle || '',
           description: item.description,
           heroImage: item.hero_image || item.image || '',
-          materialHighlight: item.material_highlight || '',
-          craftOrigin: item.craft_origin || 'Ahmedabad',
           tagline: item.tagline || '',
           order: item.order || 1,
           isVisible: item.is_visible !== false
@@ -2933,10 +2926,7 @@ export const saveCollectionsToSupabase = async (
 ): Promise<boolean> => {
   const normalized = collections.map((col, idx) => ({
     ...col,
-    number: col.number && col.number.trim() ? col.number.trim() : String(idx + 1).padStart(2, '0'),
-    subtitle: col.subtitle || col.craftOrigin || 'Bespoke Collection',
-    materialHighlight: col.materialHighlight || col.subtitle || 'Curated Atelier Textiles & Finishes',
-    craftOrigin: col.craftOrigin || 'Ahmedabad Atelier',
+    subtitle: col.subtitle || 'Bespoke Collection',
     tagline: col.tagline || col.title,
     order: idx + 1,
     isVisible: col.isVisible !== false
@@ -2959,13 +2949,10 @@ export const saveCollectionsToSupabase = async (
         await supabase.from('collections').upsert({
           id: col.id,
           slug: col.id,
-          number: col.number || '',
           title: col.title,
           subtitle: col.subtitle || '',
           description: col.description,
           hero_image: col.heroImage,
-          craft_origin: col.craftOrigin,
-          material_highlight: col.materialHighlight,
           tagline: col.tagline || col.title,
           order: col.order || 1,
           is_visible: col.isVisible !== false,

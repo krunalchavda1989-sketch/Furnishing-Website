@@ -485,7 +485,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   {cat.title}
                                 </span>
                                 <span className="text-[10px] text-[#C9A56A] block font-light line-clamp-1 mt-0.5">
-                                  {cat.materialHighlight}
+                                  {cat.subtitle}
                                 </span>
                               </div>
                               <ArrowRight className="w-3.5 h-3.5 text-[#C9A56A] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />

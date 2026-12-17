@@ -17,13 +17,10 @@ export type CategorySlug =
 
 export interface CategoryInfo {
   id: CategorySlug;
-  number?: string;
   title: string;
   subtitle: string;
   description: string;
   heroImage: string;
-  materialHighlight: string;
-  craftOrigin: string;
   tagline: string;
   order?: number;
   isVisible?: boolean;

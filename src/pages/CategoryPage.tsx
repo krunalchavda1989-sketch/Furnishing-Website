@@ -60,14 +60,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-[#0F1714] via-[#0F1714]/50 to-transparent"></div>
 
           <div className="relative z-10 max-w-3xl space-y-4 text-[#E9DFD1]">
-            <div className="flex items-center space-x-3">
-              <span className="glass-panel-dark px-3 py-1 rounded-full text-xs uppercase tracking-widest text-[#C9A56A] border border-[#C9A56A]/40 font-medium">
-                {categoryInfo.craftOrigin}
+            {categoryInfo.subtitle && (
+              <span className="inline-block glass-panel-dark px-3 py-1 rounded-full text-xs uppercase tracking-widest text-[#C9A56A] border border-[#C9A56A]/40 font-medium">
+                {categoryInfo.subtitle}
               </span>
-              <span className="text-xs text-[#8C9A90] font-light hidden sm:inline">
-                {categoryInfo.materialHighlight}
-              </span>
-            </div>
+            )}
 
             <h1 className="font-serif text-4xl sm:text-6xl text-[#E9DFD1] font-normal leading-tight">
               {categoryInfo.title}
