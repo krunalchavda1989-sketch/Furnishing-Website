@@ -647,12 +647,68 @@ export const AdminFooterModule: React.FC<AdminFooterModuleProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 space-y-4">
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-[#C9A56A] block mb-1.5">
+                    Footer Logo Preview
+                  </label>
+                  <div className="h-28 rounded-2xl bg-[#0F1714] border-2 border-dashed border-[#C9A56A]/40 flex items-center justify-center p-4 overflow-hidden">
+                    {formState.brandLogoImage ? (
+                      <img
+                        src={formState.brandLogoImage}
+                        alt={formState.brandLogoTitle || 'Footer Logo'}
+                        style={{ maxHeight: `${formState.brandLogoHeight || 40}px` }}
+                        className="w-auto object-contain transition-all"
+                      />
+                    ) : (
+                      <div className="flex items-center space-x-2">
+                        <div className="w-8 h-8 rounded-full border border-[#C9A56A] bg-[#C9A56A]/20 flex items-center justify-center text-[#C9A56A] font-serif font-bold text-sm">
+                          {formState.brandLogoMonogram || 'A'}
+                        </div>
+                        <span className="font-serif text-sm font-bold tracking-wider text-white uppercase">
+                          {formState.brandLogoTitle || 'Atelier Living'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <ImageUploader
                   value={formState.brandLogoImage || ''}
                   onChange={(url) => setFormState({ ...formState, brandLogoImage: url })}
                   label="Upload Dedicated Footer Logo (Optional)"
                 />
+
+                {/* Footer Logo Height Adjust */}
+                <div className="p-4 rounded-2xl bg-[#0F1714]/70 border border-white/10 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] uppercase font-bold text-[#C9A56A] block">
+                      Footer Logo Max Height
+                    </label>
+                    <span className="text-xs font-mono font-bold text-white bg-black/40 px-2.5 py-0.5 rounded-md border border-white/10">
+                      {formState.brandLogoHeight || 40}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="28"
+                    max="80"
+                    step="2"
+                    value={formState.brandLogoHeight || 40}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        brandLogoHeight: parseInt(e.target.value, 10)
+                      })
+                    }
+                    className="w-full accent-[#C9A56A] cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-[#8C9A90] font-mono">
+                    <span>28px (Sleek)</span>
+                    <span>40px (Default)</span>
+                    <span>80px (Prominent)</span>
+                  </div>
+                </div>
               </div>
 
               <div className="lg:col-span-7 space-y-4">

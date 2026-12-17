@@ -4295,49 +4295,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Footer Logo Sizing Card */}
-                <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
-                  <div className="border-b border-white/10 pb-3">
-                    <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
-                      <SlidersHorizontal className="w-4 h-4 text-[#C9A56A]" />
-                      <span>Footer Logo Sizing</span>
-                    </h3>
-                    <p className="text-xs text-[#8C9A90]">
-                      Adjust the footer brand logo height independently from the header navigation bar.
-                    </p>
-                  </div>
-
-                  <div className="max-w-md space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs uppercase font-bold text-[#C9A56A] block">
-                        Footer Logo Max Height
-                      </label>
-                      <span className="text-xs font-mono font-bold text-white bg-black/40 px-2.5 py-0.5 rounded-md border border-white/10">
-                        {siteSettingsForm.footerLogoHeight || 40}px
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="28"
-                      max="80"
-                      step="2"
-                      value={siteSettingsForm.footerLogoHeight || 40}
-                      onChange={(e) =>
-                        setSiteSettingsForm((prev) => ({
-                          ...prev,
-                          footerLogoHeight: parseInt(e.target.value, 10)
-                        }))
-                      }
-                      className="w-full accent-[#C9A56A] cursor-pointer mt-2"
-                    />
-                    <div className="flex justify-between text-[10px] text-[#8C9A90] font-mono">
-                      <span>28px (Sleek)</span>
-                      <span>40px (Default)</span>
-                      <span>80px (Prominent)</span>
-                    </div>
-                  </div>
-                </div>
-
                 {/* 3. Aesthetic Theme, Glassmorphism & Bottom Border */}
                 <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
                   <div className="pb-3 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4810,84 +4767,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* 2. Footer Logo, Bio & Copyright Management */}
-                <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-                  <div className="pb-3 border-b border-white/10">
-                    <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-                      <Globe className="w-5 h-5 text-[#C9A56A]" />
-                      <span>Footer Logo, Brand Story & Copyright Notice</span>
-                    </h3>
-                    <p className="text-xs text-[#8C9A90]">
-                      Configure the footer brand signature, company biography, and legal copyright line.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <div className="lg:col-span-4 space-y-3">
-                      <label className="text-[10px] uppercase font-bold text-[#C9A56A] block">
-                        Footer Logo Preview
-                      </label>
-                      <div className="h-32 rounded-2xl bg-[#0F1714] border-2 border-dashed border-[#C9A56A]/40 flex flex-col items-center justify-center p-4 relative overflow-hidden group">
-                        {siteSettingsForm.footerLogoImage || siteSettingsForm.headerLogoImage ? (
-                          <img
-                            src={siteSettingsForm.footerLogoImage || siteSettingsForm.headerLogoImage}
-                            alt="Footer Logo"
-                            className="max-h-full max-w-full object-contain"
-                          />
-                        ) : (
-                          <div className="flex items-center space-x-2">
-                            <div className="w-8 h-8 rounded-full border border-[#C9A56A] bg-[#C9A56A]/20 flex items-center justify-center text-[#C9A56A] font-serif font-bold text-sm">
-                              {siteSettingsForm.footerLogoMonogram || 'A'}
-                            </div>
-                            <span className="font-serif text-sm font-bold tracking-wider text-white uppercase">
-                              {siteSettingsForm.footerLogoTitle || 'Atelier Living'}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <ImageUploader
-                        value={siteSettingsForm.footerLogoImage}
-                        onChange={(url: string) =>
-                          setSiteSettingsForm({ ...siteSettingsForm, footerLogoImage: url })
-                        }
-                        label="Upload Dedicated Footer Logo (Optional)"
-                      />
-                    </div>
-
-                    <div className="lg:col-span-8 space-y-4">
-                      <div>
-                        <label className="text-[10px] uppercase font-bold text-[#8C9A90] block mb-1">
-                          Company Description & Atelier Bio (Footer Column 1)
-                        </label>
-                        <textarea
-                          rows={3}
-                          value={siteSettingsForm.footerDescription}
-                          onChange={(e) =>
-                            setSiteSettingsForm({ ...siteSettingsForm, footerDescription: e.target.value })
-                          }
-                          placeholder="Atelier Living is an international interior design house crafting bespoke textiles..."
-                          className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none leading-relaxed"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-[10px] uppercase font-bold text-[#8C9A90] block mb-1">
-                          Footer Copyright Text
-                        </label>
-                        <input
-                          type="text"
-                          value={siteSettingsForm.footerCopyright}
-                          onChange={(e) =>
-                            setSiteSettingsForm({ ...siteSettingsForm, footerCopyright: e.target.value })
-                          }
-                          placeholder="© 2026 Atelier Living Ltd. All rights reserved."
-                          className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
 

@@ -4286,6 +4286,7 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
   newsletterSuccessText: 'Welcome to The Atelier Circle. Lookbook sent.',
 
   brandLogoImage: '',
+  brandLogoHeight: 40,
   brandLogoMonogram: 'A',
   brandLogoTitle: 'Atelier Living',
   brandDescription:
@@ -4491,6 +4492,10 @@ export const normalizeFooterSettings = (
     raw?.brandLogoImage !== undefined
       ? raw.brandLogoImage
       : DEFAULT_FOOTER_SETTINGS.brandLogoImage,
+  brandLogoHeight:
+    raw?.brandLogoHeight !== undefined
+      ? Number(raw.brandLogoHeight) || 40
+      : DEFAULT_FOOTER_SETTINGS.brandLogoHeight,
   brandLogoMonogram:
     raw?.brandLogoMonogram !== undefined
       ? raw.brandLogoMonogram
@@ -4600,6 +4605,7 @@ export const fetchFooterSettingsFromSupabase = async (): Promise<FooterSettings>
           newsletterButtonLabel: data.newsletter_button_label,
           newsletterSuccessText: data.newsletter_success_text,
           brandLogoImage: data.brand_logo_image,
+          brandLogoHeight: data.brand_logo_height ?? DEFAULT_FOOTER_SETTINGS.brandLogoHeight,
           brandLogoMonogram: data.brand_logo_monogram,
           brandLogoTitle: data.brand_logo_title,
           brandDescription: data.brand_description,
@@ -4656,6 +4662,7 @@ export const saveFooterSettingsToSupabase = async (
         newsletter_button_label: normalized.newsletterButtonLabel,
         newsletter_success_text: normalized.newsletterSuccessText,
         brand_logo_image: normalized.brandLogoImage || '',
+        brand_logo_height: normalized.brandLogoHeight || 40,
         brand_logo_monogram: normalized.brandLogoMonogram,
         brand_logo_title: normalized.brandLogoTitle,
         brand_description: normalized.brandDescription,

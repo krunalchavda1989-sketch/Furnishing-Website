@@ -1136,6 +1136,7 @@ CREATE TABLE IF NOT EXISTS public.footer_settings (
   newsletter_button_label TEXT DEFAULT 'Join',
   newsletter_success_text TEXT DEFAULT 'Welcome to The Atelier Circle. Lookbook sent.',
   brand_logo_image TEXT DEFAULT '',
+  brand_logo_height INT DEFAULT 40,
   brand_logo_monogram TEXT DEFAULT 'A',
   brand_logo_title TEXT DEFAULT 'Atelier Living',
   brand_description TEXT DEFAULT 'Atelier Living is an international interior design house crafting bespoke textiles, architectural drapes, structural upholstery, hand-knotted rugs, and limited-edition atelier artifacts for fine private residences, superyachts, and boutique luxury hotels.',

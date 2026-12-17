@@ -181,9 +181,11 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const footerLogoSrc =
-    footerSettings.brandLogoImage ||
-    siteSettings.footerLogoImage ||
-    siteSettings.headerLogoImage;
+    footerSettings.brandLogoImage !== undefined
+      ? footerSettings.brandLogoImage
+      : siteSettings.footerLogoImage || siteSettings.headerLogoImage;
+  const footerLogoHeight =
+    footerSettings.brandLogoHeight || siteSettings.footerLogoHeight || 40;
   const hasFooterLogoImage = Boolean(footerLogoSrc && footerLogoSrc.trim() !== '');
   const brandTitle =
     footerSettings.brandLogoTitle || siteSettings.footerLogoTitle || 'Atelier Living';
@@ -294,7 +296,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <img
                     src={footerLogoSrc}
                     alt={brandTitle}
-                    style={{ maxHeight: `${siteSettings.footerLogoHeight || 40}px` }}
+                    style={{ maxHeight: `${footerLogoHeight}px` }}
                     className="w-auto object-contain"
                   />
                 </div>

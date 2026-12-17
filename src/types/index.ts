@@ -549,6 +549,7 @@ export interface FooterSettings {
   newsletterSuccessText: string;
 
   brandLogoImage?: string;
+  brandLogoHeight?: number;
   brandLogoMonogram: string;
   brandLogoTitle: string;
   brandDescription: string;
