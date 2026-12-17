@@ -12,7 +12,6 @@ import { CategoryPage } from './pages/CategoryPage';
 import { BrandsPage } from './pages/BrandsPage';
 import { ContactPage } from './pages/ContactPage';
 import { ProjectModal } from './components/ui/ProjectModal';
-import { SampleRequestModal } from './components/ui/SampleRequestModal';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { ToastProvider } from './components/ui/ToastNotification';
@@ -103,7 +102,6 @@ export function App() {
   const [activeTab, setActiveTab] = useState<string>(initialRoute.tab);
   const [activeCategorySlug, setActiveCategorySlug] = useState<CategorySlug>(initialRoute.categorySlug || 'fabrics');
   const [selectedProjectModal, setSelectedProjectModal] = useState<Project | null>(null);
-  const [isSampleModalOpen, setIsSampleModalOpen] = useState<boolean>(false);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [projectsList, setProjectsList] = useState<Project[]>(PROJECTS_DATA);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -552,7 +550,6 @@ export function App() {
               siteSettings={siteSettings}
               collections={collectionsList}
               onNavigate={handleNavigate}
-              onRequestSwatches={() => setIsSampleModalOpen(true)}
             />
 
             {/* Main Content Area */}
@@ -571,7 +568,6 @@ export function App() {
                   sectionLayout={homeSectionLayout}
                   onNavigate={handleNavigate}
                   onOpenProject={(prj) => setSelectedProjectModal(prj)}
-                  onRequestSwatches={() => setIsSampleModalOpen(true)}
                 />
               )}
 
@@ -590,7 +586,6 @@ export function App() {
                   categorySlug={activeCategorySlug}
                   collections={collectionsList}
                   onNavigate={handleNavigate}
-                  onRequestSwatches={() => setIsSampleModalOpen(true)}
                 />
               )}
 
@@ -605,20 +600,13 @@ export function App() {
               footerSettings={footerSettings}
               collections={collectionsList}
               onNavigate={handleNavigate}
-              onRequestSwatches={() => setIsSampleModalOpen(true)}
             />
 
-            {/* Interactive Lightbox & Request Modals */}
+            {/* Interactive Lightbox Modal */}
             <ProjectModal
               project={selectedProjectModal}
               onClose={() => setSelectedProjectModal(null)}
               onNavigateToCategory={handleNavigateToCategory}
-            />
-
-            <SampleRequestModal
-              isOpen={isSampleModalOpen}
-              onClose={() => setIsSampleModalOpen(false)}
-              defaultCategory={activeCategorySlug}
             />
 
             {/* Global Floating WhatsApp Concierge Button */}

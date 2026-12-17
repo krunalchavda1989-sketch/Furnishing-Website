@@ -4,31 +4,7 @@
 -- https://supabase.com/dashboard/project/ywsmtfhzlhljeqetmvol/sql
 -- =======================================================
 
--- 1. Create Swatch Requests Table
-CREATE TABLE IF NOT EXISTS public.swatch_requests (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  client_name TEXT NOT NULL,
-  email TEXT NOT NULL,
-  phone TEXT,
-  address TEXT NOT NULL,
-  category_title TEXT NOT NULL,
-  category_slug TEXT NOT NULL,
-  swatches_requested TEXT[] DEFAULT '{}',
-  status TEXT DEFAULT 'Pending' CHECK (status IN ('Pending', 'Dispatched', 'Delivered', 'Archived')),
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-ALTER TABLE public.swatch_requests ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public insert swatch requests" ON public.swatch_requests;
-CREATE POLICY "Public insert swatch requests" ON public.swatch_requests FOR INSERT WITH CHECK (true);
-DROP POLICY IF EXISTS "Admin select swatch requests" ON public.swatch_requests;
-CREATE POLICY "Admin select swatch requests" ON public.swatch_requests FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Admin update swatch requests" ON public.swatch_requests;
-CREATE POLICY "Admin update swatch requests" ON public.swatch_requests FOR UPDATE USING (true);
-DROP POLICY IF EXISTS "Admin delete swatch requests" ON public.swatch_requests;
-CREATE POLICY "Admin delete swatch requests" ON public.swatch_requests FOR DELETE USING (true);
-
--- 2. Create Products Catalog Table
+-- 1. Create Products Catalog Table
 CREATE TABLE IF NOT EXISTS public.products (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

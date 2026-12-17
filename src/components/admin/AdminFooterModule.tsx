@@ -53,13 +53,11 @@ const DESTINATION_OPTIONS = [
   { value: 'section:why-atelier-living', label: 'Home -> Why Atelier Living Section' },
   { value: 'section:designers-architects', label: 'Home -> For Professionals / Architects Section' },
   { value: 'section:final-call-to-action', label: 'Home -> Final Call To Action Section' },
-  { value: 'swatches', label: 'Open Material Swatch Modal' },
   { value: 'admin', label: 'Master Admin Portal (/admin)' },
   { value: 'external', label: 'External / Custom URL' }
 ];
 
 const CTA_TARGET_OPTIONS = [
-  { value: 'swatches', label: 'Open Material Swatch Modal' },
   { value: 'contact', label: 'Contact & Consultation Page' },
   { value: 'projects', label: 'Projects Showcase Page' },
   { value: 'story', label: 'Our Story Page' },
@@ -70,7 +68,7 @@ const CTA_TARGET_OPTIONS = [
 /**
  * Dedicated Master Admin CMS module for updating all Footer details & links dynamically:
  * OUR COLLECTIONS links, Quick Links, Gazette Newsletter banner, Brand bio & logo,
- * Showroom contact coordinates, Swatch CTA button, and bottom bar links.
+ * Showroom contact coordinates, CTA button, and bottom bar links.
  */
 export const AdminFooterModule: React.FC<AdminFooterModuleProps> = ({
   data,

@@ -43,15 +43,13 @@ interface FooterProps {
   footerSettings?: FooterSettings;
   collections?: CategoryInfo[];
   onNavigate: (tab: string, categorySlug?: CategorySlug) => void;
-  onRequestSwatches: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   siteSettings: initialSettings,
   footerSettings: initialFooterSettings,
   collections: _collections = CORE_COLLECTIONS,
-  onNavigate,
-  onRequestSwatches
+  onNavigate
 }) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -145,7 +143,7 @@ export const Footer: React.FC<FooterProps> = ({
     }
 
     if (link.target === 'swatches') {
-      onRequestSwatches();
+      onNavigate('contact');
       return;
     }
 
@@ -158,14 +156,14 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const handleShowroomCta = () => {
-    const target = footerSettings.ctaButtonTarget || 'swatches';
+    const target = footerSettings.ctaButtonTarget || 'contact';
     if (target === 'external') {
       const url = (footerSettings.ctaButtonUrl || '').trim();
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
     if (target === 'swatches') {
-      onRequestSwatches();
+      onNavigate('contact');
       return;
     }
     onNavigate(target);

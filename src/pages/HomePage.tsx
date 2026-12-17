@@ -46,7 +46,6 @@ interface HomePageProps {
   sectionLayout?: HomeSectionLayoutSettings;
   onNavigate: (tab: string, categorySlug?: CategorySlug) => void;
   onOpenProject: (project: Project) => void;
-  onRequestSwatches?: () => void;
 }
 
 const FULL_BLEED_SECTIONS = new Set<HomeSectionId>([
@@ -69,8 +68,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   finalCta = DEFAULT_FINAL_CTA,
   sectionLayout = DEFAULT_HOME_SECTION_LAYOUT,
   onNavigate,
-  onOpenProject,
-  onRequestSwatches: _onRequestSwatches
+  onOpenProject
 }) => {
   const featuredProjects = (projects && projects.length > 0 ? projects : PROJECTS_DATA).slice(0, 3);
   const activeBrands = (brands && brands.length > 0 ? brands.filter((b) => b.isVisible !== false) : BRANDS_DATA);

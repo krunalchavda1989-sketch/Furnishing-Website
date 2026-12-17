@@ -8,7 +8,6 @@ import {
   ChevronDown,
   PhoneCall,
   Compass,
-  PackageCheck,
   ArrowRight,
   Sparkles,
   ExternalLink,
@@ -22,15 +21,13 @@ interface NavbarProps {
   siteSettings?: SiteSettings;
   collections?: CategoryInfo[];
   onNavigate: (tab: string, categorySlug?: CategorySlug) => void;
-  onRequestSwatches: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   siteSettings = DEFAULT_SITE_SETTINGS,
   collections = CORE_COLLECTIONS,
-  onNavigate,
-  onRequestSwatches
+  onNavigate
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
@@ -304,15 +301,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <span className="text-xs uppercase tracking-widest text-[#C9A56A] font-bold flex items-center gap-1.5">
                             <Compass className="w-4 h-4 text-[#C9A56A]" /> Explore Collections ({collections.length} Archive{collections.length === 1 ? '' : 's'})
                           </span>
-                          <button
-                            onClick={() => {
-                              setIsMegaMenuOpen(false);
-                              onRequestSwatches();
-                            }}
-                            className="text-xs text-white hover:text-[#C9A56A] underline tracking-wider font-medium cursor-pointer flex items-center gap-1"
-                          >
-                            <PackageCheck className="w-3.5 h-3.5 text-[#C9A56A]" /> Order Swatch Box &rarr;
-                          </button>
                         </div>
 
                         {collections.map((cat) => (
@@ -390,39 +378,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Inquiry Bag / Cart Trigger */}
             {siteSettings.headerShowCart && (
               <button
-                onClick={onRequestSwatches}
+                onClick={() => onNavigate('contact')}
                 className="p-2.5 rounded-full bg-white/5 hover:bg-[#C9A56A]/20 border border-white/10 hover:border-[#C9A56A] text-white/90 hover:text-[#C9A56A] transition-all cursor-pointer shadow-sm relative"
-                title="View Inquiry Bag / Swatches"
+                title="View Inquiry"
                 aria-label="Inquiry Bag"
               >
                 <ShoppingBag className="w-4 h-4" />
-              </button>
-            )}
-
-            {/* Request Swatches CTA Button */}
-            {siteSettings.headerShowSwatchesBtn !== false && (
-              <button
-                onClick={onRequestSwatches}
-                className="px-4.5 py-2 rounded-full bg-gradient-to-r from-[#C9A56A] via-[#E6C894] to-[#C9A56A] text-[#0F1714] hover:brightness-110 font-bold text-xs uppercase tracking-widest shadow-lg shadow-[#C9A56A]/25 hover:shadow-[#C9A56A]/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center space-x-1.5 border border-[#E9DFD1]/60 cursor-pointer"
-              >
-                <PackageCheck className="w-3.5 h-3.5 text-[#0F1714] stroke-[2.5]" />
-                <span>Swatches</span>
               </button>
             )}
           </div>
 
           {/* Compact Mobile Controls */}
           <div className="flex lg:hidden items-center space-x-2">
-            {siteSettings.headerShowSwatchesBtn !== false && (
-              <button
-                onClick={onRequestSwatches}
-                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-full bg-gradient-to-r from-[#C9A56A] to-[#E6C894] text-[#0F1714] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase flex items-center gap-1 shadow-md border border-[#E9DFD1]/50 shrink-0 cursor-pointer"
-              >
-                <PackageCheck className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Swatches</span>
-              </button>
-            )}
-
             <button
               onClick={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
               className="p-1.5 sm:p-2 rounded-xl text-[#C9A56A] bg-white/10 hover:bg-[#C9A56A]/25 border border-[#C9A56A]/40 focus:outline-none transition-all shrink-0 cursor-pointer"
@@ -527,19 +494,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Bottom Actions in Dropdown */}
             <div className="pt-4 border-t border-[#C9A56A]/40 space-y-2.5 mt-4">
-              {siteSettings.headerShowSwatchesBtn !== false && (
-                <button
-                  onClick={() => {
-                    setIsMobileDrawerOpen(false);
-                    onRequestSwatches();
-                  }}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C9A56A] via-[#E6C894] to-[#C9A56A] text-[#0F1714] uppercase tracking-widest text-xs font-bold flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-                >
-                  <PackageCheck className="w-4 h-4 text-[#0F1714] stroke-[2.5]" />
-                  <span>Order Swatch Box</span>
-                </button>
-              )}
-
               {siteSettings.headerShowConcierge !== false && (
                 <a
                   href={`tel:${siteSettings.primaryPhone.replace(/\s+/g, '')}`}

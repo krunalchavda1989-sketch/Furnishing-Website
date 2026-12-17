@@ -60,7 +60,7 @@ import {
   TwitterIcon,
   WhatsAppIcon
 } from '../ui/SocialIcons';
-import type { AdminUser, SwatchRequestItem, AuditLogItem, ContactInquiryItem, NewsletterSubscriberItem } from '../../types/adminTypes';
+import type { AdminUser, AuditLogItem, ContactInquiryItem, NewsletterSubscriberItem } from '../../types/adminTypes';
 import type {
   Product,
   CategorySlug,
@@ -89,7 +89,6 @@ import { PRODUCTS_DATA } from '../../data/productsData';
 import { PROJECTS_DATA } from '../../data/projectsData';
 import { SHOWROOMS_DATA } from '../../data/brandsData';
 import {
-  supabase,
   isSupabaseConfigured,
   testSupabaseConnection,
   fetchProductsFromSupabase,
@@ -105,12 +104,10 @@ import {
   createOrUpdateProjectInSupabase,
   deleteProjectInSupabase,
   fetchAdminAuditLogsFromSupabase,
-  logAdminActivityInSupabase,
   fetchAdminUsersFromSupabase,
   fetchContactInquiriesFromSupabase,
   updateContactInquiryStatusInSupabase,
   deleteContactInquiryInSupabase,
-  deleteSwatchRequestInSupabase,
   fetchNewsletterSubscribersFromSupabase,
   subscribeNewsletterInSupabase,
   updateNewsletterSubscriberStatusInSupabase,
@@ -193,33 +190,6 @@ interface AdminDashboardProps {
 }
 
 // FALLBACK INITIAL DATA
-const INITIAL_SWATCH_REQUESTS: SwatchRequestItem[] = [
-  {
-    id: 'SW-9041',
-    clientName: 'Lord Alistair Crawford',
-    email: 'a.crawford@mayfair-estates.co.uk',
-    phone: '+44 20 7946 0912',
-    address: '14 Grosvenor Square, Mayfair, London W1K 6LD',
-    categoryTitle: 'Bespoke Fabrics',
-    categorySlug: 'fabrics',
-    swatchesRequested: ['Como Raw Silk', 'Belgian Flanders Flax Linen'],
-    status: 'Pending',
-    requestDate: 'Today at 14:32'
-  },
-  {
-    id: 'SW-9040',
-    clientName: 'Madame Genevieve Laurent',
-    email: 'g.laurent@laurent-interiors.fr',
-    phone: '+33 1 42 68 55 00',
-    address: '28 Avenue Montaigne, 75008 Paris, France',
-    categoryTitle: 'Curtains & Upholstery',
-    categorySlug: 'curtains-upholstery',
-    swatchesRequested: ['Florentine Mohair Velvet', 'Acoustic Sheer Flax'],
-    status: 'Dispatched',
-    requestDate: 'Yesterday'
-  }
-];
-
 const INITIAL_CONTACT_INQUIRIES: ContactInquiryItem[] = [
   {
     id: 'INQ-8021',
@@ -277,7 +247,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onReturnToSite
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'inquiries' | 'products' | 'swatches' | 'audit-logs' | 'projects' | 'settings' | 'newsletter' | 'site-branding' | 'home-layout' | 'footer-cms' | 'atelier-experience' | 'why-atelier' | 'designers-architects' | 'final-cta' | 'marketing-seo'
+    'overview' | 'inquiries' | 'products' | 'audit-logs' | 'projects' | 'settings' | 'newsletter' | 'site-branding' | 'home-layout' | 'footer-cms' | 'atelier-experience' | 'why-atelier' | 'designers-architects' | 'final-cta' | 'marketing-seo'
   >('overview');
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -445,11 +415,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     order: 1
   });
 
-
-  const [swatchRequests, setSwatchRequests] = useState<SwatchRequestItem[]>(() => {
-    const deleted = getDeletedKeys('atelier_deleted_swatches').concat(getDeletedKeys('maison_deleted_swatches'));
-    return INITIAL_SWATCH_REQUESTS.filter((s) => !deleted.includes(s.id) && !deleted.includes(s.email));
-  });
 
   const [contactInquiries, setContactInquiries] = useState<ContactInquiryItem[]>(() => {
     const deleted = getDeletedKeys('atelier_deleted_inquiries').concat(getDeletedKeys('maison_deleted_inquiries'));
@@ -680,10 +645,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setContactInquiries((prev) => prev.filter((i) => !deletedInqs.includes(i.id) && !deletedInqs.includes(i.email)));
     }
 
-    // 2. Fetch Swatch Requests
-    fetchSupabaseSwatchRequests();
-
-    // 3. Fetch Products & Collections
+    // 2. Fetch Products & Collections
     const dbProds = await fetchProductsFromSupabase();
     const deletedProds = getDeletedKeys('maison_deleted_products');
     if (dbProds && dbProds.length > 0) {
@@ -930,43 +892,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     showToast('Export Complete', 'Newsletter subscribers CSV downloaded.', 'info');
   };
 
-  const fetchSupabaseSwatchRequests = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('swatch_requests')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      const deletedSwatches = getDeletedKeys('maison_deleted_swatches');
-      if (!error && data && data.length > 0) {
-        const formatted: SwatchRequestItem[] = data
-          .map((item) => ({
-            id: item.id,
-            clientName: item.client_name,
-            email: item.email,
-            phone: item.phone || '',
-            address: item.address,
-            categoryTitle: item.category_title,
-            categorySlug: item.category_slug,
-            swatchesRequested: item.swatches_requested || [],
-            status: item.status || 'Pending',
-            requestDate: new Date(item.created_at).toLocaleDateString([], {
-              month: 'short',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit'
-            })
-          }))
-          .filter((s) => !deletedSwatches.includes(s.id) && !deletedSwatches.includes(s.email));
-        setSwatchRequests(formatted);
-      } else {
-        setSwatchRequests((prev) => prev.filter((s) => !deletedSwatches.includes(s.id) && !deletedSwatches.includes(s.email)));
-      }
-    } catch (err) {
-      console.warn('Supabase swatch fetch exception:', err);
-    }
-  };
-
   // Status Change Handler for Contact Inquiries
   const handleUpdateInquiryStatus = async (id: string, newStatus: ContactInquiryItem['status']) => {
     setContactInquiries((prev) =>
@@ -1002,57 +927,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         showToast('Inquiry Deleted', `Consultation request for "${clientName}" deleted.`, 'delete');
       }
     });
-  };
-
-  // Delete Swatch Request with Custom Alert Dialog
-  const handleDeleteSwatch = (id: string, clientName: string, email?: string) => {
-    setDeleteModalState({
-      isOpen: true,
-      title: 'Delete Swatch Request',
-      itemName: `${clientName} (${id.substring(0, 8).toUpperCase()})`,
-      itemType: 'swatch request',
-      onConfirm: async () => {
-        setDeleteModalState((prev) => ({ ...prev, isOpen: false }));
-        recordDeletedKey('maison_deleted_swatches', id);
-        if (email) recordDeletedKey('maison_deleted_swatches', email);
-        setSwatchRequests((prev) => prev.filter((s) => s.id !== id));
-
-        if (isSupabaseConfigured) {
-          await deleteSwatchRequestInSupabase(id, user.email, email);
-          const updatedLogs = await fetchAdminAuditLogsFromSupabase();
-          setAuditLogs(updatedLogs);
-        }
-        showToast('Swatch Order Deleted', `Swatch request for "${clientName}" deleted.`, 'delete');
-      }
-    });
-  };
-
-  // Status Change Handler for Swatch Requests
-  const handleUpdateSwatchStatus = async (id: string, newStatus: SwatchRequestItem['status']) => {
-    setSwatchRequests((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
-    );
-    showToast('Status Updated', `Swatch request status updated to "${newStatus}"`, 'success');
-
-    if (isSupabaseConfigured) {
-      try {
-        await supabase
-          .from('swatch_requests')
-          .update({ status: newStatus })
-          .eq('id', id);
-
-        await logAdminActivityInSupabase(
-          user.email,
-          'SWATCH_STATUS_UPDATED',
-          `Updated swatch request #${id.substring(0, 8).toUpperCase()} status to ${newStatus}`
-        );
-
-        const updatedLogs = await fetchAdminAuditLogsFromSupabase();
-        setAuditLogs(updatedLogs);
-      } catch (err) {
-        console.warn('Supabase status update error:', err);
-      }
-    }
   };
 
   // Collection Architecture Handlers
@@ -2252,13 +2126,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           badgeColor: 'bg-[#C9A56A] text-[#0F1714]'
         },
         {
-          id: 'swatches',
-          label: 'Swatch Orders',
-          icon: Layers,
-          badge: swatchRequests.filter((s) => s.status === 'Pending').length,
-          badgeColor: 'bg-[#C9A56A] text-[#0F1714]'
-        },
-        {
           id: 'projects',
           label: 'Residence Portfolio',
           icon: Building2,
@@ -2558,12 +2425,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-[#E9DFD1]">
-                  Real-time database synchronization active for Contact Inquiries, Swatch Requests, Catalog Products, and Security Audit Logs.
+                  Real-time database synchronization active for Contact Inquiries, Catalog Products, and Security Audit Logs.
                 </p>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#8C9A90] pt-1">
                   <span>SSL Connection: 256-bit TLS</span>
                   <span>•</span>
-                  <span>Tables Synced: contact_inquiries, swatch_requests, products, admin_users, admin_audit_logs</span>
+                  <span>Tables Synced: contact_inquiries, products, admin_users, admin_audit_logs</span>
                 </div>
               </div>
 
@@ -2580,7 +2447,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* KPI Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-5 shadow-xl space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#C9A56A] uppercase tracking-wider font-semibold">
                   <span>Client Inquiries</span>
@@ -2593,22 +2460,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                 </div>
                 <span className="text-[11px] text-[#8C9A90] block">Synced with contact_inquiries</span>
-              </div>
-
-              <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-5 shadow-xl space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#C9A56A] uppercase tracking-wider font-semibold">
-                  <span>Swatch Requests</span>
-                  <Layers className="w-4 h-4 text-[#C9A56A]" />
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-serif text-3xl font-bold text-white">{swatchRequests.length}</span>
-                  <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> +14% this week
-                  </span>
-                </div>
-                <span className="text-[11px] text-[#8C9A90] block">
-                  {swatchRequests.filter((s) => s.status === 'Pending').length} Pending dispatch
-                </span>
               </div>
 
               <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-5 shadow-xl space-y-3">
@@ -3296,111 +3147,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </tbody>
                 </table>
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================= SWATCHES TAB ================= */}
-        {activeTab === 'swatches' && (
-          <div className="space-y-6 animate-in fade-in duration-300">
-            <div className="pb-4 border-b border-white/10">
-              <h2 className="font-serif text-2xl font-bold text-white">Client Swatch Sample Orders</h2>
-              <p className="text-xs text-[#E9DFD1]">
-                Inspect high-net-worth client swatch requests synced live with Supabase `swatch_requests` table.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4">
-              {swatchRequests.map((req) => (
-                <div
-                  key={req.id}
-                  className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 shadow-xl space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/10 gap-2">
-                    <div className="flex items-center space-x-3">
-                      <span className="font-mono text-xs font-bold text-[#F5D07F] bg-[#C5A059]/20 px-2.5 py-1 rounded-md border border-[#C5A059]/40">
-                        {req.id.substring(0, 8).toUpperCase()}
-                      </span>
-                      <h4 className="font-serif text-lg font-bold text-white">{req.clientName}</h4>
-                    </div>
-                    <span className="text-xs text-[#8C7A6B]">Request Date: {req.requestDate}</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-[#D4AF37] block mb-1">
-                        Client Contact
-                      </span>
-                      <p className="text-white font-medium">{req.email}</p>
-                      <p className="text-[#D8C8B8]">{req.phone}</p>
-                    </div>
-
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-[#D4AF37] block mb-1">
-                        Delivery Address
-                      </span>
-                      <p className="text-[#D8C8B8] leading-relaxed">{req.address}</p>
-                    </div>
-
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-[#D4AF37] block mb-1">
-                        Requested Samples
-                      </span>
-                      <span className="font-semibold text-white block mb-1">{req.categoryTitle}</span>
-                      <div className="flex flex-wrap gap-1">
-                        {req.swatchesRequested.map((sw, i) => (
-                          <span key={i} className="px-2 py-0.5 rounded bg-white/10 text-[10px] text-[#EBE5D8]">
-                            {sw}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xs text-[#8C7A6B]">Current Status:</span>
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        {req.status}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={() => handleUpdateSwatchStatus(req.id, 'Pending')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          req.status === 'Pending' ? 'bg-[#C5A059] text-[#121110]' : 'bg-white/5 text-white hover:bg-white/10'
-                        }`}
-                      >
-                        Pending
-                      </button>
-                      <button
-                        onClick={() => handleUpdateSwatchStatus(req.id, 'Dispatched')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          req.status === 'Dispatched' ? 'bg-blue-600 text-white' : 'bg-white/5 text-white hover:bg-white/10'
-                        }`}
-                      >
-                        Dispatched
-                      </button>
-                      <button
-                        onClick={() => handleUpdateSwatchStatus(req.id, 'Delivered')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          req.status === 'Delivered' ? 'bg-emerald-600 text-white' : 'bg-white/5 text-white hover:bg-white/10'
-                        }`}
-                      >
-                        Delivered
-                      </button>
-                      <button
-                        onClick={() => handleDeleteSwatch(req.id, req.clientName, req.email)}
-                        className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 transition-all border border-red-500/30 cursor-pointer ml-1"
-                        title="Delete Swatch Request"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         )}
@@ -4113,11 +3859,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <Phone className="w-3 h-3" />
                         </div>
                       )}
-                      {siteSettingsForm.headerShowSwatchesBtn !== false && (
-                        <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#C9A56A] to-[#E6C894] text-[#0F1714] text-[10px] font-bold uppercase tracking-wider">
-                          Swatches
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -4734,48 +4475,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span>Header Action Buttons & CTA Toggles</span>
                       </h3>
                       <p className="text-xs text-[#8C9A90]">
-                        Toggle visibility for header utility controls (Search, Order Swatches, Concierge Dial, Bag).
+                        Toggle visibility for header utility controls (Search, Concierge Dial, Bag).
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Swatches Button */}
-                    <div
-                      onClick={() =>
-                        setSiteSettingsForm((prev) => ({
-                          ...prev,
-                          headerShowSwatchesBtn: prev.headerShowSwatchesBtn === false ? true : false
-                        }))
-                      }
-                      className={`p-4 rounded-xl border flex flex-col justify-between gap-3 cursor-pointer transition-all ${
-                        siteSettingsForm.headerShowSwatchesBtn !== false
-                          ? 'bg-[#C9A56A]/15 border-[#C9A56A]/50 text-white shadow-md'
-                          : 'bg-black/40 border-white/10 text-[#8C9A90]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold flex items-center gap-1.5">
-                          <Sparkles className="w-4 h-4 text-[#C9A56A]" />
-                          <span>Swatches CTA Button</span>
-                        </span>
-                        <div
-                          className={`w-8 h-4 rounded-full transition-colors relative flex items-center px-0.5 ${
-                            siteSettingsForm.headerShowSwatchesBtn !== false ? 'bg-[#C9A56A]' : 'bg-white/20'
-                          }`}
-                        >
-                          <div
-                            className={`w-3.5 h-3.5 rounded-full bg-white transition-transform ${
-                              siteSettingsForm.headerShowSwatchesBtn !== false ? 'translate-x-4' : 'translate-x-0'
-                            }`}
-                          />
-                        </div>
-                      </div>
-                      <p className="text-[11px] opacity-80">
-                        {siteSettingsForm.headerShowSwatchesBtn !== false ? 'Visible (Gold Swatches Pill)' : 'Hidden from Header'}
-                      </p>
-                    </div>
-
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Search Icon */}
                     <div
                       onClick={() =>

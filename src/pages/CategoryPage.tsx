@@ -2,20 +2,18 @@ import React, { useState } from 'react';
 import { CATEGORIES_DATA, CORE_COLLECTIONS } from '../data/categoriesData';
 import { PRODUCTS_DATA } from '../data/productsData';
 import type { CategoryInfo, CategorySlug } from '../types';
-import { PackageCheck, ArrowLeft, Filter } from 'lucide-react';
+import { ArrowLeft, Filter, ArrowRight } from 'lucide-react';
 
 interface CategoryPageProps {
   categorySlug: CategorySlug;
   collections?: CategoryInfo[];
   onNavigate: (tab: string, categorySlug?: CategorySlug) => void;
-  onRequestSwatches: () => void;
 }
 
 export const CategoryPage: React.FC<CategoryPageProps> = ({
   categorySlug,
   collections = CORE_COLLECTIONS,
-  onNavigate,
-  onRequestSwatches
+  onNavigate
 }) => {
   const categoryInfo =
     collections.find((c) => c.id === categorySlug) ||
@@ -78,16 +76,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
             <p className="text-sm sm:text-base text-[#8C9A90] font-light leading-relaxed font-subserif text-lg sm:text-xl">
               {categoryInfo.description}
             </p>
-
-            <div className="pt-2 flex items-center space-x-4">
-              <button
-                onClick={onRequestSwatches}
-                className="px-6 py-3 rounded-full bg-[#C9A56A] text-[#0F1714] text-xs font-bold uppercase tracking-widest hover:bg-[#E6C894] transition-all flex items-center space-x-2 cursor-pointer"
-              >
-                <PackageCheck className="w-4 h-4" />
-                <span>Request Category Swatch Box</span>
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -173,11 +161,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
 
                 <div className="pt-2 flex items-center justify-between">
                   <button
-                    onClick={onRequestSwatches}
+                    onClick={() => onNavigate('contact')}
                     className="w-full py-2.5 rounded-full bg-[#0F1714] text-[#E9DFD1] text-xs font-bold uppercase tracking-widest hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all flex items-center justify-center space-x-2 cursor-pointer"
                   >
-                    <PackageCheck className="w-3.5 h-3.5" />
-                    <span>Order Swatch Sample</span>
+                    <span>Inquire About Piece</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

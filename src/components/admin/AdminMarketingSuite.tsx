@@ -826,7 +826,7 @@ export const AdminMarketingSuite: React.FC<AdminMarketingSuiteProps> = ({
                   onChange={(e) => updatePixel('trackCustomEvents', e.target.checked)}
                   className="w-4 h-4 rounded text-[#C9A56A] focus:ring-[#C9A56A]"
                 />
-                <span>Track Swatch Request and Contact Inquiries as <code>Lead</code> conversion events</span>
+                <span>Track Contact Inquiries as <code>Lead</code> conversion events</span>
               </label>
             </div>
           </div>

@@ -65,7 +65,7 @@ export const testSupabaseConnection = async (): Promise<{
 
   const startTime = performance.now();
   try {
-    const { error } = await supabase.from('swatch_requests').select('id', { head: true, count: 'exact' });
+    const { error } = await supabase.from('products').select('id', { head: true, count: 'exact' });
     const endTime = performance.now();
     const latencyMs = Math.round(endTime - startTime);
 
@@ -546,38 +546,6 @@ export const deleteContactInquiryInSupabase = async (
     return !error;
   } catch (err) {
     console.warn('Exception deleting contact inquiry in Supabase:', err);
-    return false;
-  }
-};
-
-/**
- * Delete Swatch Request in Supabase
- */
-export const deleteSwatchRequestInSupabase = async (
-  id: string,
-  adminEmail: string,
-  email?: string
-): Promise<boolean> => {
-  if (!isSupabaseConfigured) return false;
-  try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-    let error;
-    if (isUuid) {
-      const res = await supabase.from('swatch_requests').delete().eq('id', id);
-      error = res.error;
-    } else if (email) {
-      const res = await supabase.from('swatch_requests').delete().eq('email', email);
-      error = res.error;
-    }
-
-    await logAdminActivityInSupabase(
-      adminEmail,
-      'SWATCH_DELETED',
-      `Deleted swatch request: ${id}`
-    );
-    return !error;
-  } catch (err) {
-    console.warn('Exception deleting swatch request in Supabase:', err);
     return false;
   }
 };
@@ -4376,8 +4344,8 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
   email: 'concierge@atelier-living.com',
   showEmail: true,
   showCtaButton: true,
-  ctaButtonLabel: 'Order Material Swatches',
-  ctaButtonTarget: 'swatches',
+  ctaButtonLabel: 'Book a Consultation',
+  ctaButtonTarget: 'contact',
   ctaButtonUrl: '',
 
   copyrightText: `© ${new Date().getFullYear()} Atelier Living. All rights reserved.`,

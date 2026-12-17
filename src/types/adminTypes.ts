@@ -8,19 +8,6 @@ export interface AdminUser {
   status?: 'Active' | 'Suspended';
 }
 
-export interface SwatchRequestItem {
-  id: string;
-  clientName: string;
-  email: string;
-  phone: string;
-  address: string;
-  categoryTitle: string;
-  categorySlug: string;
-  swatchesRequested: string[];
-  status: 'Pending' | 'Dispatched' | 'Delivered' | 'Archived';
-  requestDate: string;
-}
-
 export interface ContactInquiryItem {
   id: string;
   clientName: string;
