@@ -170,6 +170,7 @@ export interface SiteSettings {
 
   // Footer Branding
   footerLogoImage: string;
+  footerLogoHeight?: number;
   footerLogoMonogram: string;
   footerLogoTitle: string;
   footerDescription: string;

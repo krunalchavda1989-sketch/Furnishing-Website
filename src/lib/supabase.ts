@@ -780,6 +780,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   headerShowCart: true,
 
   footerLogoImage: '',
+  footerLogoHeight: 40,
   footerLogoMonogram: 'A',
   footerLogoTitle: 'Atelier Living',
   footerDescription:
@@ -1201,6 +1202,7 @@ export const fetchSiteSettingsFromSupabase = async (): Promise<SiteSettings> => 
           headerShowCart: data.header_show_cart ?? DEFAULT_SITE_SETTINGS.headerShowCart,
 
           footerLogoImage: data.footer_logo_image ?? DEFAULT_SITE_SETTINGS.footerLogoImage,
+          footerLogoHeight: data.footer_logo_height ?? DEFAULT_SITE_SETTINGS.footerLogoHeight,
           footerLogoMonogram: data.footer_logo_monogram || DEFAULT_SITE_SETTINGS.footerLogoMonogram,
           footerLogoTitle: data.footer_logo_title || DEFAULT_SITE_SETTINGS.footerLogoTitle,
           footerDescription: data.footer_description || DEFAULT_SITE_SETTINGS.footerDescription,
@@ -1361,6 +1363,7 @@ export const updateSiteSettingsInSupabase = async (
         header_show_cart: settings.headerShowCart,
 
         footer_logo_image: settings.footerLogoImage,
+        footer_logo_height: settings.footerLogoHeight,
         footer_logo_monogram: settings.footerLogoMonogram,
         footer_logo_title: settings.footerLogoTitle,
         footer_description: settings.footerDescription,

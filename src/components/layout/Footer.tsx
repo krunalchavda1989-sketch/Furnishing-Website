@@ -290,11 +290,12 @@ export const Footer: React.FC<FooterProps> = ({
               className="flex items-center space-x-3 group text-left focus:outline-none cursor-pointer"
             >
               {hasFooterLogoImage ? (
-                <div className="h-10 flex items-center">
+                <div className="flex items-center">
                   <img
                     src={footerLogoSrc}
                     alt={brandTitle}
-                    className="max-h-full w-auto object-contain"
+                    style={{ maxHeight: `${siteSettings.footerLogoHeight || 40}px` }}
+                    className="w-auto object-contain"
                   />
                 </div>
               ) : (

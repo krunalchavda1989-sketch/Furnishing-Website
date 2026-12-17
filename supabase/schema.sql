@@ -237,6 +237,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   header_show_concierge BOOLEAN DEFAULT true,
   header_show_cart BOOLEAN DEFAULT true,
   footer_logo_image TEXT DEFAULT '',
+  footer_logo_height INT DEFAULT 40,
   footer_logo_monogram TEXT DEFAULT 'A',
   footer_logo_title TEXT DEFAULT 'Atelier Living',
   footer_description TEXT DEFAULT 'Atelier Living is an international interior design house crafting bespoke textiles, architectural drapes, structural upholstery, hand-knotted rugs, and limited-edition atelier artifacts for fine private residences, superyachts, and boutique luxury hotels.',

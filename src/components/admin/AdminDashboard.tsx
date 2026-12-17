@@ -4295,6 +4295,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
+                {/* Footer Logo Sizing Card */}
+                <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
+                  <div className="border-b border-white/10 pb-3">
+                    <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+                      <SlidersHorizontal className="w-4 h-4 text-[#C9A56A]" />
+                      <span>Footer Logo Sizing</span>
+                    </h3>
+                    <p className="text-xs text-[#8C9A90]">
+                      Adjust the footer brand logo height independently from the header navigation bar.
+                    </p>
+                  </div>
+
+                  <div className="max-w-md space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs uppercase font-bold text-[#C9A56A] block">
+                        Footer Logo Max Height
+                      </label>
+                      <span className="text-xs font-mono font-bold text-white bg-black/40 px-2.5 py-0.5 rounded-md border border-white/10">
+                        {siteSettingsForm.footerLogoHeight || 40}px
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="28"
+                      max="80"
+                      step="2"
+                      value={siteSettingsForm.footerLogoHeight || 40}
+                      onChange={(e) =>
+                        setSiteSettingsForm((prev) => ({
+                          ...prev,
+                          footerLogoHeight: parseInt(e.target.value, 10)
+                        }))
+                      }
+                      className="w-full accent-[#C9A56A] cursor-pointer mt-2"
+                    />
+                    <div className="flex justify-between text-[10px] text-[#8C9A90] font-mono">
+                      <span>28px (Sleek)</span>
+                      <span>40px (Default)</span>
+                      <span>80px (Prominent)</span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* 3. Aesthetic Theme, Glassmorphism & Bottom Border */}
                 <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
                   <div className="pb-3 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
