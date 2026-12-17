@@ -226,15 +226,15 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       case 'brand-story':
         return (
-          <section className="bg-[#0F1714] text-[#E9DFD1] py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-y border-[#C9A56A]/30">
+          <section className="bg-[#F5EFE6]/70 text-[#0F1714] py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-y border-[#C9A56A]/25">
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/10 h-[400px]">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#C9A56A]/30 h-[400px]">
                 <img
                   src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85"
                   alt="Atelier Living Craftsmen"
-                  className="w-full h-full object-cover filter brightness-90"
+                  className="w-full h-full object-cover filter brightness-95"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                 <div className="absolute bottom-6 left-6 right-6 p-4 glass-panel-dark rounded-2xl border border-[#C9A56A]/30">
                   <span className="text-xs uppercase tracking-widest text-[#C9A56A] block mb-1 font-medium">
                     Our Philosophy
@@ -247,12 +247,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span className="text-xs uppercase tracking-widest text-[#C9A56A] font-semibold">
                   ABOUT ATELIER LIVING
                 </span>
-                <h2 className="font-serif text-3xl sm:text-5xl text-white font-normal leading-tight">
+                <h2 className="font-serif text-3xl sm:text-5xl text-[#0F1714] font-normal leading-tight">
                   Where Every Detail <br />
                   <span className="italic font-subserif gold-gradient-text">Makes a Difference.</span>
                 </h2>
 
-                <div className="space-y-4 text-sm sm:text-base text-[#D4DDD8] font-light leading-relaxed">
+                <div className="space-y-4 text-sm sm:text-base text-[#2C3A33] font-light leading-relaxed">
                   <p>
                     Atelier Living is a destination for bespoke furnishings, bringing together craftsmanship, comfort and contemporary elegance.
                   </p>
@@ -264,19 +264,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border-l-2 border-[#C9A56A] bg-[#C9A56A]/10 text-sm">
-                  <strong className="text-[#C9A56A] font-semibold">Our Philosophy:</strong>{' '}
-                  <span className="italic text-white font-serif">
+                <div className="p-4 rounded-xl border-l-2 border-[#C9A56A] bg-white/80 shadow-sm text-sm">
+                  <strong className="text-[#9B7A3E] font-semibold">Our Philosophy:</strong>{' '}
+                  <span className="italic text-[#0F1714] font-serif">
                     Beautiful interiors are not simply decorated. They are thoughtfully composed.
                   </span>
                 </div>
 
                 <button
                   onClick={() => onNavigate('story')}
-                  className="px-8 py-3.5 rounded-full border border-[#C9A56A] text-[#C9A56A] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest inline-flex items-center space-x-2 cursor-pointer group"
+                  className="px-8 py-3.5 rounded-full bg-[#0F1714] text-[#E9DFD1] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest inline-flex items-center space-x-2 shadow-lg cursor-pointer group"
                 >
                   <span>Discover Our Story</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 text-[#C9A56A] group-hover:text-[#0F1714] group-hover:translate-x-1 transition-all" />
                 </button>
               </div>
             </div>
