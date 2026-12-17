@@ -217,6 +217,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   header_logo_monogram TEXT DEFAULT 'A',
   header_logo_title TEXT DEFAULT 'Atelier Living',
   header_logo_subtitle TEXT DEFAULT 'Designed For Inspired Living',
+  collection_card_style TEXT DEFAULT 'arch-atelier',
   header_font_size TEXT DEFAULT '13px',
   header_item_spacing TEXT DEFAULT '24px',
   header_font_weight TEXT DEFAULT '600',
@@ -750,7 +751,7 @@ VALUES
   'Drapes & Curtains',
   'Architectural Window Treatments & Sheers',
   'Beautifully tailored window treatments that create the perfect balance of privacy, light and elegance. Explore sheer curtains, statement drapes, layered treatments and bespoke designs.',
-  'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1600&q=85',
   1,
   true
 ),
@@ -760,7 +761,7 @@ VALUES
   'Upholstery & Fabrics',
   'Textured Bouclés, Mohair Velvets & Fine Weaves',
   'Discover an inspiring selection of textures, colours and fabrics designed to bring comfort, sophistication and personality to your furniture and interiors.',
-  'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=85',
   2,
   true
 ),
@@ -770,7 +771,7 @@ VALUES
   'Wallpapers & Wallcoverings',
   'Curated Wallcoverings & Textured Reliefs',
   'Create distinctive spaces with curated wallcoverings, from subtle textures and timeless patterns to expressive statement designs.',
-  'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85',
   3,
   true
 ),
@@ -780,7 +781,7 @@ VALUES
   'Rugs & Carpets',
   'Hand-Knotted Floor Coverings & Broadloom',
   'Add warmth, texture and character to your interiors with rugs that complement your aesthetic and bring the entire space together.',
-  'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=1600&q=85',
   4,
   true
 ),
@@ -790,7 +791,7 @@ VALUES
   'Mattresses & Sleep Comfort',
   'Ergonomic Support & Restorative Craftsmanship',
   'Experience comfort designed around the way you rest. Explore our mattress solutions, bringing together everyday support and thoughtful craftsmanship.',
-  'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=85',
   5,
   true
 ),
@@ -800,7 +801,7 @@ VALUES
   'Custom Furnishing Solutions',
   'Concept-to-Finish Bespoke Design & Curation',
   'From concept to finishing touches, discover personalised furnishing solutions thoughtfully developed to suit your space, preferences and lifestyle.',
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85',
   6,
   true
 )

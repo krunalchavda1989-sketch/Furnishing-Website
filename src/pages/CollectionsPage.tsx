@@ -1,16 +1,18 @@
 import React from 'react';
 import { CORE_COLLECTIONS } from '../data/categoriesData';
 import { CategoryTile } from '../components/ui/CategoryTile';
-import type { CategoryInfo, CategorySlug } from '../types';
+import type { CategoryInfo, CategorySlug, CollectionCardStyle } from '../types';
 import { ArrowLeft, ArrowRight, Compass, Sparkles } from 'lucide-react';
 
 interface CollectionsPageProps {
   collections?: CategoryInfo[];
+  collectionCardStyle?: CollectionCardStyle;
   onNavigate: (tab: string, categorySlug?: CategorySlug) => void;
 }
 
 export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   collections = CORE_COLLECTIONS,
+  collectionCardStyle = 'arch-atelier',
   onNavigate
 }) => {
   const activeCollections = (collections && collections.length > 0 ? collections : CORE_COLLECTIONS).filter(
@@ -89,6 +91,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
             <CategoryTile
               key={cat.id}
               category={cat}
+              cardStyle={collectionCardStyle}
               onClick={(catId) => onNavigate('category', catId)}
             />
           ))}

@@ -755,6 +755,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   headerLogoSubtitle: 'Designed For Inspired Living',
 
   // Header Styling & Layout Options
+  collectionCardStyle: 'arch-atelier',
   headerFontSize: '13px',
   headerItemSpacing: '24px',
   headerFontWeight: '600',
@@ -1177,6 +1178,7 @@ export const fetchSiteSettingsFromSupabase = async (): Promise<SiteSettings> => 
           headerLogoSubtitle: data.header_logo_subtitle || DEFAULT_SITE_SETTINGS.headerLogoSubtitle,
 
           // Header Styling & Layout Options
+          collectionCardStyle: data.collection_card_style || DEFAULT_SITE_SETTINGS.collectionCardStyle,
           headerFontSize: data.header_font_size || DEFAULT_SITE_SETTINGS.headerFontSize,
           headerItemSpacing: data.header_item_spacing || DEFAULT_SITE_SETTINGS.headerItemSpacing,
           headerFontWeight: data.header_font_weight || DEFAULT_SITE_SETTINGS.headerFontWeight,
@@ -1338,6 +1340,7 @@ export const updateSiteSettingsInSupabase = async (
         header_logo_subtitle: settings.headerLogoSubtitle,
 
         // Header Styling & Layout Options
+        collection_card_style: settings.collectionCardStyle || 'arch-atelier',
         header_font_size: settings.headerFontSize,
         header_item_spacing: settings.headerItemSpacing,
         header_font_weight: settings.headerFontWeight,
@@ -2896,11 +2899,22 @@ const emitCollectionsUpdatedEvent = () => {
  */
 export const normalizeCollections = (items: CategoryInfo[]): CategoryInfo[] => {
   const deletedIds = getDeletedCollectionIds();
+  const legacyImageReplacements: Record<string, string> = {
+    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=85':
+      'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1600&q=85',
+    'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1800&q=85':
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=85',
+    'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1800&q=85':
+      'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=1600&q=85',
+    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85':
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85'
+  };
   return items
     .filter((item) => item && item.id && !deletedIds.includes(item.id))
     .map((item, idx) => {
       return {
         ...item,
+        heroImage: legacyImageReplacements[item.heroImage] || item.heroImage,
         subtitle: item.subtitle || 'Bespoke Collection',
         tagline: item.tagline || item.title,
         order: item.order ?? idx + 1,

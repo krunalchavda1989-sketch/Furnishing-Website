@@ -1,3 +1,10 @@
+export type CollectionCardStyle =
+  | 'arch-atelier'
+  | 'editorial-overlay'
+  | 'split-frame'
+  | 'minimal-monolith'
+  | 'glass-gallery';
+
 export type CategorySlug =
   | 'drapes-curtains'
   | 'upholstery-fabrics'
@@ -144,6 +151,7 @@ export interface SiteSettings {
   headerLogoSubtitle: string;
 
   // Header Styling & Layout Options
+  collectionCardStyle?: CollectionCardStyle;
   headerFontSize?: '11px' | '12px' | '13px' | '14px' | '15px' | '16px';
   headerItemSpacing?: '12px' | '18px' | '24px' | '32px' | '40px' | '48px';
   headerFontWeight?: '300' | '400' | '500' | '600' | '700';

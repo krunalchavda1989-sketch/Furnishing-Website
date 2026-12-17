@@ -587,6 +587,7 @@ export function App() {
                   designersArchitects={designersSettings}
                   finalCta={finalCtaSettings}
                   sectionLayout={homeSectionLayout}
+                  collectionCardStyle={siteSettings.collectionCardStyle}
                   onNavigate={handleNavigate}
                   onOpenProject={(prj) => setSelectedProjectModal(prj)}
                 />
@@ -605,6 +606,7 @@ export function App() {
               {activeTab === 'collections' && (
                 <CollectionsPage
                   collections={collectionsList}
+                  collectionCardStyle={siteSettings.collectionCardStyle}
                   onNavigate={handleNavigate}
                 />
               )}

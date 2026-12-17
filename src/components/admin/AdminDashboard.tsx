@@ -60,6 +60,7 @@ import {
   TwitterIcon,
   WhatsAppIcon
 } from '../ui/SocialIcons';
+import { COLLECTION_CARD_STYLE_OPTIONS } from '../ui/CategoryTile';
 import type { AdminUser, AuditLogItem, ContactInquiryItem, NewsletterSubscriberItem } from '../../types/adminTypes';
 import type {
   Product,
@@ -82,7 +83,8 @@ import type {
   DesignersArchitectsSettings,
   FinalCtaSettings,
   HomeSectionLayoutSettings,
-  FooterSettings
+  FooterSettings,
+  CollectionCardStyle
 } from '../../types';
 import { CATEGORIES_DATA } from '../../data/categoriesData';
 import { PRODUCTS_DATA } from '../../data/productsData';
@@ -2954,6 +2956,59 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <Plus className="w-4 h-4" />
                     <span>Add New Product</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Collection Card View Design Switcher (5 Luxury Designs) */}
+              <div className="bg-[#0F1714]/70 border border-[#C9A56A]/25 rounded-2xl p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-widest text-[#C9A56A] font-bold block">
+                      Storefront Card Presentation
+                    </span>
+                    <h4 className="font-serif text-lg text-white">
+                      Collection Card View Design (5 Styles)
+                    </h4>
+                  </div>
+                  <span className="text-[11px] text-[#8C9A90]">
+                    Applies live to Homepage Carousel &amp; All Collections Page
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  {COLLECTION_CARD_STYLE_OPTIONS.map((opt) => {
+                    const isSelected = (siteSettingsForm.collectionCardStyle || 'arch-atelier') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={async () => {
+                          const updatedSettings = {
+                            ...siteSettingsForm,
+                            collectionCardStyle: opt.id as CollectionCardStyle
+                          };
+                          setSiteSettingsForm(updatedSettings);
+                          await updateSiteSettingsInSupabase(updatedSettings, user.email);
+                          showToast('Collection Design Updated', `Switched card view to "${opt.name}".`, 'success');
+                        }}
+                        className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                          isSelected
+                            ? 'bg-[#C9A56A]/20 border-[#C9A56A] text-white shadow-lg'
+                            : 'bg-black/35 border-white/10 text-[#D4DDD8] hover:border-[#C9A56A]/50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-serif text-sm font-bold text-white">{opt.name}</span>
+                          {isSelected && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#C9A56A] text-[#0F1714] text-[9px] font-bold uppercase">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#8C9A90] leading-snug">{opt.tagline}</p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

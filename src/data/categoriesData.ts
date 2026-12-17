@@ -6,7 +6,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Drapes & Curtains',
     subtitle: 'Architectural Window Treatments & Sheers',
     description: 'Beautifully tailored window treatments that create the perfect balance of privacy, light and elegance. Explore sheer curtains, statement drapes, layered treatments and bespoke designs.',
-    heroImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Tailored window architecture balancing privacy and light.',
     order: 1,
     isVisible: true
@@ -16,7 +16,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Upholstery & Fabrics',
     subtitle: 'Textured Bouclés, Mohair Velvets & Fine Weaves',
     description: 'Discover an inspiring selection of textures, colours and fabrics designed to bring comfort, sophistication and personality to your furniture and interiors.',
-    heroImage: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Artisanal weaves that respond to touch and comfort.',
     order: 2,
     isVisible: true
@@ -26,7 +26,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Wallpapers & Wallcoverings',
     subtitle: 'Curated Wallcoverings & Textured Reliefs',
     description: 'Create distinctive spaces with curated wallcoverings, from subtle textures and timeless patterns to expressive statement designs.',
-    heroImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Transforming vertical surfaces into tactile canvases.',
     order: 3,
     isVisible: true
@@ -36,7 +36,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Rugs & Carpets',
     subtitle: 'Hand-Knotted Floor Coverings & Broadloom',
     description: 'Add warmth, texture and character to your interiors with rugs that complement your aesthetic and bring the entire space together.',
-    heroImage: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Underfoot warmth and spatial cohesion.',
     order: 4,
     isVisible: true
@@ -46,7 +46,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Mattresses & Sleep Comfort',
     subtitle: 'Ergonomic Support & Restorative Craftsmanship',
     description: 'Experience comfort designed around the way you rest. Explore our mattress solutions, bringing together everyday support and thoughtful craftsmanship.',
-    heroImage: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Restorative stillness designed around the way you rest.',
     order: 5,
     isVisible: true
@@ -56,7 +56,7 @@ export const CORE_COLLECTIONS: CategoryInfo[] = [
     title: 'Custom Furnishing Solutions',
     subtitle: 'Concept-to-Finish Bespoke Design & Curation',
     description: 'From concept to finishing touches, discover personalised furnishing solutions thoughtfully developed to suit your space, preferences and lifestyle.',
-    heroImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
+    heroImage: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85',
     tagline: 'Personalised interior solutions tailored to your lifestyle.',
     order: 6,
     isVisible: true
