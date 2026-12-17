@@ -8,6 +8,7 @@ import { MarketingRuntimeManager } from './components/marketing/MarketingRuntime
 import { HomePage } from './pages/HomePage';
 import { StoryPage } from './pages/StoryPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { CollectionsPage } from './pages/CollectionsPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { BrandsPage } from './pages/BrandsPage';
 import { ContactPage } from './pages/ContactPage';
@@ -86,13 +87,13 @@ const parseRouteFromLocation = (): { tab: string; categorySlug?: CategorySlug } 
   if (lowerPath === '/contact' || lowerPath === '/contact-us') {
     return { tab: 'contact' };
   }
-  if (lowerPath.startsWith('/category/') || lowerPath.startsWith('/catalogue/')) {
-    const parts = lowerPath.split('/');
-    const rawSlug = parts[2] || 'fabrics';
-    return { tab: 'category', categorySlug: rawSlug as CategorySlug };
+  if (lowerPath === '/collections' || lowerPath === '/collection' || lowerPath === '/catalogue' || lowerPath === '/category') {
+    return { tab: 'collections' };
   }
-  if (lowerPath === '/category' || lowerPath === '/catalogue') {
-    return { tab: 'category', categorySlug: 'fabrics' };
+  if (lowerPath.startsWith('/category/') || lowerPath.startsWith('/catalogue/') || lowerPath.startsWith('/collection/') || lowerPath.startsWith('/collections/')) {
+    const parts = lowerPath.split('/');
+    const rawSlug = parts[2] || 'drapes-curtains';
+    return { tab: 'category', categorySlug: rawSlug as CategorySlug };
   }
   return { tab: 'home' };
 };
@@ -466,8 +467,11 @@ export function App() {
     if (tab === 'admin') {
       targetPath = '/admin';
       setActiveTab('admin');
+    } else if ((tab === 'collections' || tab === 'collection' || tab === 'catalogue') && !categorySlug) {
+      setActiveTab('collections');
+      targetPath = '/collections';
     } else if (tab === 'catalogue' || tab === 'category') {
-      const targetSlug = categorySlug || activeCategorySlug || 'fabrics';
+      const targetSlug = categorySlug || activeCategorySlug || 'drapes-curtains';
       setActiveCategorySlug(targetSlug);
       setActiveTab('category');
       targetPath = `/category/${targetSlug}`;
@@ -578,6 +582,13 @@ export function App() {
                   projects={projectsList}
                   onOpenProject={(prj) => setSelectedProjectModal(prj)}
                   onNavigateToCategory={handleNavigateToCategory}
+                />
+              )}
+
+              {activeTab === 'collections' && (
+                <CollectionsPage
+                  collections={collectionsList}
+                  onNavigate={handleNavigate}
                 />
               )}
 

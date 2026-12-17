@@ -693,7 +693,7 @@ export const deleteNewsletterSubscriberInSupabase = async (
 export const DEFAULT_HEADER_NAV_LINKS: HeaderNavLink[] = [
   { id: 'home', label: 'Home', target: 'home', isVisible: true, order: 1 },
   { id: 'story', label: 'Our Story', target: 'story', isVisible: true, order: 2 },
-  { id: 'catalogue', label: 'Product Catalogue', target: 'catalogue', hasMegaMenu: true, isVisible: true, order: 3 },
+  { id: 'catalogue', label: 'Collection', target: 'collections', hasMegaMenu: true, isVisible: true, order: 3 },
   { id: 'projects', label: 'Our Projects', target: 'projects', isVisible: true, order: 4 },
   { id: 'brands', label: 'Brands With Us', target: 'brands', isVisible: true, order: 5 },
   { id: 'contact', label: 'Contact Us', target: 'contact', isVisible: true, order: 6 }

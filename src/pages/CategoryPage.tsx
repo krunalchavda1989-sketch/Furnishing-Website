@@ -34,11 +34,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
       {/* Back Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <button
-          onClick={() => onNavigate('home')}
+          onClick={() => onNavigate('collections')}
           className="inline-flex items-center space-x-2 text-xs uppercase tracking-widest font-semibold text-[#8C9A90] hover:text-[#C9A56A] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
+          <span>Back to Collections</span>
         </button>
 
         <button

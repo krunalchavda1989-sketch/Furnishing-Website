@@ -315,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <div className="mt-12 sm:mt-16 text-center">
               <button
-                onClick={() => onNavigate('category', 'drapes-curtains')}
+                onClick={() => onNavigate('collections')}
                 className="px-10 py-4 rounded-full bg-[#0F1714] text-[#E9DFD1] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest inline-flex items-center space-x-3 shadow-xl group cursor-pointer border border-[#C9A56A]/40"
               >
                 <span>View All Collections</span>

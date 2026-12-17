@@ -69,6 +69,22 @@ export const Navbar: React.FC<NavbarProps> = ({
     : DEFAULT_HEADER_NAV_LINKS
   )
     .filter((link) => link.isVisible !== false)
+    .map((link) => {
+      const lowerLabel = (link.label || '').trim().toLowerCase();
+      if (
+        link.id === 'catalogue' ||
+        link.target === 'catalogue' ||
+        lowerLabel === 'catalogue' ||
+        lowerLabel === 'product catalogue'
+      ) {
+        return {
+          ...link,
+          label: 'Collection',
+          target: 'collections'
+        };
+      }
+      return link;
+    })
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const handleLinkClick = (link: HeaderNavLink) => {
@@ -77,8 +93,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.open(link.target, '_blank', 'noopener,noreferrer');
       return;
     }
-    if (link.hasMegaMenu) {
-      handleCategoryClick('fabrics');
+    if (link.hasMegaMenu || link.target === 'collections' || link.target === 'catalogue') {
+      setIsMegaMenuOpen(false);
+      onNavigate('collections');
       return;
     }
     onNavigate(link.target || link.id);
@@ -263,7 +280,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               const isActive =
                 activeTab === link.target ||
                 activeTab === link.id ||
-                ((link.target === 'catalogue' || link.id === 'catalogue') && activeTab === 'category');
+                ((link.target === 'collections' || link.target === 'catalogue' || link.id === 'catalogue') &&
+                  (activeTab === 'collections' || activeTab === 'category'));
 
               const linkClasses = `relative ${getNavFontSizeClass()} ${getNavFontWeightClass()} ${getNavLetterSpacingClass()} ${getNavTextTransformClass()} px-2 py-1.5 transition-all duration-200 cursor-pointer flex items-center gap-1 ${
                 isActive
@@ -280,7 +298,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onMouseLeave={() => setIsMegaMenuOpen(false)}
                   >
                     <button
-                      onClick={() => handleCategoryClick('fabrics')}
+                      onClick={() => {
+                        setIsMegaMenuOpen(false);
+                        onNavigate('collections');
+                      }}
                       className={linkClasses}
                     >
                       <span>{link.label}</span>
@@ -354,10 +375,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Quick Search Trigger */}
             {siteSettings.headerShowSearch && (
               <button
-                onClick={() => onNavigate('catalogue')}
+                onClick={() => onNavigate('collections')}
                 className="p-2.5 rounded-full bg-white/5 hover:bg-[#C9A56A]/20 border border-white/10 hover:border-[#C9A56A] text-white/90 hover:text-[#C9A56A] transition-all cursor-pointer shadow-sm"
-                title="Search Catalogue & Collections"
-                aria-label="Search"
+                title="Explore Collections"
+                aria-label="Search Collections"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -417,7 +438,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 const isActive =
                   activeTab === link.target ||
                   activeTab === link.id ||
-                  ((link.target === 'catalogue' || link.id === 'catalogue') && activeTab === 'category');
+                  ((link.target === 'collections' || link.target === 'catalogue' || link.id === 'catalogue') &&
+                    (activeTab === 'collections' || activeTab === 'category'));
 
                 if (link.hasMegaMenu) {
                   return (
@@ -426,7 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           onClick={() => {
                             setIsMobileDrawerOpen(false);
-                            onNavigate('category', 'fabrics');
+                            onNavigate('collections');
                           }}
                           className={`text-base sm:text-lg uppercase tracking-wider font-serif font-bold text-left flex items-center gap-2 ${
                             isActive ? 'text-[#C9A56A]' : 'text-white hover:text-[#C9A56A]'

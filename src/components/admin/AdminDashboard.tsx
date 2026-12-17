@@ -7472,7 +7472,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={linkForm.label}
                   onChange={(e) => setLinkForm({ ...linkForm, label: e.target.value })}
-                  placeholder="e.g. Product Catalogue, Private Projects, Lookbook"
+                  placeholder="e.g. Collection, Private Projects, Lookbook"
                   className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none font-semibold"
                 />
               </div>
@@ -7485,7 +7485,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {[
                     { id: 'home', label: 'Home Page' },
                     { id: 'story', label: 'Our Story' },
-                    { id: 'catalogue', label: 'Product Catalogue' },
+                    { id: 'collections', label: 'Collection' },
                     { id: 'projects', label: 'Our Projects' },
                     { id: 'brands', label: 'Brands With Us' },
                     { id: 'contact', label: 'Contact Us' }
@@ -7509,7 +7509,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={linkForm.target}
                   onChange={(e) => setLinkForm({ ...linkForm, target: e.target.value })}
-                  placeholder="e.g. home, story, catalogue, projects, or https://..."
+                  placeholder="e.g. home, story, collections, projects, or https://..."
                   className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none font-mono"
                 />
               </div>
