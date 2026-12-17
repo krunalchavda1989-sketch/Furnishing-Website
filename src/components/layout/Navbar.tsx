@@ -375,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Right Action Buttons */}
           <div className="hidden lg:flex items-center space-x-3">
             {/* Direct Concierge Contact Number Button */}
-            {siteSettings.headerShowConcierge !== false && (
+            {siteSettings.headerShowConcierge !== false && siteSettings.primaryPhone?.trim() && (
               <a
                 href={`tel:${siteSettings.primaryPhone.replace(/\s+/g, '')}`}
                 className="px-3.5 py-2 rounded-full bg-white/5 hover:bg-[#C9A56A]/20 border border-white/10 hover:border-[#C9A56A] text-[#C9A56A] transition-all cursor-pointer shadow-sm flex items-center gap-1.5 text-xs font-semibold"
@@ -493,8 +493,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Bottom Actions in Dropdown */}
-            <div className="pt-4 border-t border-[#C9A56A]/40 space-y-2.5 mt-4">
-              {siteSettings.headerShowConcierge !== false && (
+            {siteSettings.headerShowConcierge !== false && siteSettings.primaryPhone?.trim() && (
+              <div className="pt-4 border-t border-[#C9A56A]/40 space-y-2.5 mt-4">
                 <a
                   href={`tel:${siteSettings.primaryPhone.replace(/\s+/g, '')}`}
                   onClick={() => setIsMobileDrawerOpen(false)}
@@ -503,8 +503,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <PhoneCall className="w-3.5 h-3.5 text-[#C9A56A]" />
                   <span>Private Consultation ({siteSettings.primaryPhone})</span>
                 </a>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}

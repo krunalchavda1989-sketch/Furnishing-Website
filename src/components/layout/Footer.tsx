@@ -33,6 +33,7 @@ import {
   fetchShowroomsFromSupabase,
   fetchFooterSettingsFromSupabase,
   getCachedFooterSettings,
+  getCachedSiteSettings,
   DEFAULT_SITE_SETTINGS,
   DEFAULT_FOOTER_SETTINGS
 } from '../../lib/supabase';
@@ -56,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({
   const [subscribed, setSubscribed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(
-    initialSettings || DEFAULT_SITE_SETTINGS
+    () => initialSettings || getCachedSiteSettings()
   );
   const [footerSettings, setFooterSettings] = useState<FooterSettings>(
     () => initialFooterSettings || getCachedFooterSettings()
@@ -205,13 +206,13 @@ export const Footer: React.FC<FooterProps> = ({
   );
 
   const effectiveAddress =
-    footerSettings.address || siteSettings.flagshipAddress || primaryShowroom.address;
+    footerSettings.address?.trim() || siteSettings.flagshipAddress?.trim() || '';
   const effectivePhone =
-    footerSettings.phone || siteSettings.primaryPhone || primaryShowroom.phone;
+    footerSettings.phone?.trim() || siteSettings.primaryPhone?.trim() || '';
   const effectiveMobile =
-    footerSettings.mobile || siteSettings.mobileNumber || '+44 7911 123456';
+    footerSettings.mobile?.trim() || siteSettings.mobileNumber?.trim() || '';
   const effectiveEmail =
-    footerSettings.email || siteSettings.generalEmail || 'concierge@atelier-living.com';
+    footerSettings.email?.trim() || siteSettings.generalEmail?.trim() || '';
 
   return (
     <footer className="bg-[#0F1714] text-[#E9DFD1] pt-20 pb-12 border-t border-[#C9A56A]/30 relative overflow-hidden">

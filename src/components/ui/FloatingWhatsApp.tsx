@@ -19,11 +19,13 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({ siteSettings
   const rawNumber =
     siteSettings?.whatsappFloatingNumber ||
     siteSettings?.whatsappNumber ||
-    siteSettings?.socialLinks?.whatsapp?.url ||
-    '+44 7911 123456';
+    '';
 
   // Format phone number to pure digits for wa.me API
   const cleanPhone = rawNumber.replace(/[^0-9]/g, '');
+  if (!cleanPhone) {
+    return null;
+  }
   const message =
     siteSettings?.whatsappFloatingMessage ||
     'Hello Atelier Living Concierge, I would like to inquire about bespoke furnishings.';

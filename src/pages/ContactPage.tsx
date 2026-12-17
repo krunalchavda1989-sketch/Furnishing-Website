@@ -27,6 +27,7 @@ import {
   submitContactInquiryInSupabase,
   fetchShowroomsFromSupabase,
   fetchSiteSettingsFromSupabase,
+  getCachedSiteSettings,
   DEFAULT_SITE_SETTINGS
 } from '../lib/supabase';
 import { useToast } from '../components/ui/ToastNotification';
@@ -41,7 +42,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   showrooms: initialShowrooms
 }) => {
   const [showrooms, setShowrooms] = useState<Showroom[]>(initialShowrooms || SHOWROOMS_DATA);
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>(initialSettings || DEFAULT_SITE_SETTINGS);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => initialSettings || getCachedSiteSettings());
   const [selectedShowroomIndex, setSelectedShowroomIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -157,132 +158,163 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Card 1: Direct Mobile & Telephone */}
-          <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
-                <Smartphone className="w-5 h-5" />
+          {(siteSettings.mobileNumber?.trim() || siteSettings.primaryPhone?.trim() || siteSettings.whatsappNumber?.trim()) && (
+            <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
+                  Direct Telephony &amp; Mobile
+                </span>
+                <h3 className="font-serif text-lg font-bold text-white">Private Concierge Line</h3>
+                <p className="text-xs text-[#8C9A90] font-light">
+                  Direct mobile line for architects, interior designers, and VIP clients.
+                </p>
               </div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
-                Direct Telephony & Mobile
-              </span>
-              <h3 className="font-serif text-lg font-bold text-white">Private Concierge Line</h3>
-              <p className="text-xs text-[#8C9A90] font-light">
-                Direct mobile line for architects, interior designers, and VIP clients.
-              </p>
-            </div>
 
-            <div className="pt-2 border-t border-white/10 space-y-2 text-xs">
-              <a
-                href={`tel:${siteSettings.mobileNumber.replace(/\s+/g, '')}`}
-                className="flex items-center space-x-2 text-[#E9DFD1] hover:text-[#C9A56A] transition-colors"
-              >
-                <Smartphone className="w-4 h-4 text-[#C9A56A] shrink-0" />
-                <span className="font-mono font-semibold">{siteSettings.mobileNumber}</span>
-              </a>
-              <a
-                href={`tel:${siteSettings.primaryPhone.replace(/\s+/g, '')}`}
-                className="flex items-center space-x-2 text-[#8C9A90] hover:text-[#C9A56A] transition-colors"
-              >
-                <Phone className="w-4 h-4 text-[#C9A56A]/70 shrink-0" />
-                <span className="font-mono">{siteSettings.primaryPhone}</span>
-              </a>
-              {siteSettings.whatsappNumber && (
-                <a
-                  href={`https://wa.me/${siteSettings.whatsappNumber.replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold hover:underline pt-1"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>WhatsApp Concierge Available</span>
-                </a>
-              )}
+              <div className="pt-2 border-t border-white/10 space-y-2 text-xs">
+                {siteSettings.mobileNumber?.trim() && (
+                  <a
+                    href={`tel:${siteSettings.mobileNumber.replace(/\s+/g, '')}`}
+                    className="flex items-center space-x-2 text-[#E9DFD1] hover:text-[#C9A56A] transition-colors"
+                  >
+                    <Smartphone className="w-4 h-4 text-[#C9A56A] shrink-0" />
+                    <span className="font-mono font-semibold">{siteSettings.mobileNumber}</span>
+                  </a>
+                )}
+                {siteSettings.primaryPhone?.trim() && (
+                  <a
+                    href={`tel:${siteSettings.primaryPhone.replace(/\s+/g, '')}`}
+                    className="flex items-center space-x-2 text-[#8C9A90] hover:text-[#C9A56A] transition-colors"
+                  >
+                    <Phone className="w-4 h-4 text-[#C9A56A]/70 shrink-0" />
+                    <span className="font-mono">{siteSettings.primaryPhone}</span>
+                  </a>
+                )}
+                {siteSettings.whatsappNumber?.trim() && (
+                  <a
+                    href={`https://wa.me/${siteSettings.whatsappNumber.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold hover:underline pt-1"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp Concierge Available</span>
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Card 2: Email Inquiries & VIP Services */}
-          <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
-                <Mail className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
-                Official Correspondences
-              </span>
-              <h3 className="font-serif text-lg font-bold text-white">Email Routing Channels</h3>
-              <p className="text-xs text-[#8C9A90] font-light">
-                Direct inboxes monitored by our Mayfair, Paris, and Milan textile curators.
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-white/10 space-y-2 text-xs">
-              <div>
-                <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">General Inquiries</span>
-                <a
-                  href={`mailto:${siteSettings.generalEmail}`}
-                  className="font-medium text-[#E9DFD1] hover:text-[#C9A56A] transition-colors truncate block"
-                >
-                  {siteSettings.generalEmail}
-                </a>
-              </div>
-              <div>
-                <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">VIP & Bespoke</span>
-                <a
-                  href={`mailto:${siteSettings.vipEmail}`}
-                  className="font-medium text-[#C9A56A] hover:underline truncate block"
-                >
-                  {siteSettings.vipEmail}
-                </a>
-              </div>
-              {siteSettings.tradeEmail && (
-                <div>
-                  <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">Trade & Architects</span>
-                  <a
-                    href={`mailto:${siteSettings.tradeEmail}`}
-                    className="font-medium text-[#E9DFD1] hover:text-[#C9A56A] transition-colors truncate block"
-                  >
-                    {siteSettings.tradeEmail}
-                  </a>
+          {(siteSettings.generalEmail?.trim() || siteSettings.vipEmail?.trim() || siteSettings.pressEmail?.trim() || siteSettings.tradeEmail?.trim()) && (
+            <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
+                  <Mail className="w-5 h-5" />
                 </div>
-              )}
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
+                  Official Correspondences
+                </span>
+                <h3 className="font-serif text-lg font-bold text-white">Email Routing Channels</h3>
+                <p className="text-xs text-[#8C9A90] font-light">
+                  Direct inboxes monitored by our textile curators and specialists.
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-white/10 space-y-2 text-xs">
+                {siteSettings.generalEmail?.trim() && (
+                  <div>
+                    <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">General Inquiries</span>
+                    <a
+                      href={`mailto:${siteSettings.generalEmail}`}
+                      className="font-medium text-[#E9DFD1] hover:text-[#C9A56A] transition-colors truncate block"
+                    >
+                      {siteSettings.generalEmail}
+                    </a>
+                  </div>
+                )}
+                {siteSettings.vipEmail?.trim() && (
+                  <div>
+                    <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">VIP &amp; Bespoke</span>
+                    <a
+                      href={`mailto:${siteSettings.vipEmail}`}
+                      className="font-medium text-[#C9A56A] hover:underline truncate block"
+                    >
+                      {siteSettings.vipEmail}
+                    </a>
+                  </div>
+                )}
+                {siteSettings.pressEmail?.trim() && (
+                  <div>
+                    <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">Press &amp; Media</span>
+                    <a
+                      href={`mailto:${siteSettings.pressEmail}`}
+                      className="font-medium text-[#E9DFD1] hover:text-[#C9A56A] transition-colors truncate block"
+                    >
+                      {siteSettings.pressEmail}
+                    </a>
+                  </div>
+                )}
+                {siteSettings.tradeEmail?.trim() && (
+                  <div>
+                    <span className="text-[10px] text-[#8C9A90] block uppercase tracking-wider">Trade &amp; Architects</span>
+                    <a
+                      href={`mailto:${siteSettings.tradeEmail}`}
+                      className="font-medium text-[#E9DFD1] hover:text-[#C9A56A] transition-colors truncate block"
+                    >
+                      {siteSettings.tradeEmail}
+                    </a>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Card 3: Store Open / Close Timetable Schedule */}
-          <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
-                <Clock className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
-                Atelier Timetable
-              </span>
-              <h3 className="font-serif text-lg font-bold text-white">Store Operating Hours</h3>
-              <p className="text-xs text-[#8C9A90] font-light">
-                Public opening schedule & bespoke private appointments.
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-white/10 space-y-1.5 text-xs text-[#E9DFD1]">
-              <div className="flex justify-between items-center">
-                <span className="text-[#8C9A90]">Mon – Fri:</span>
-                <span className="font-mono font-medium">{siteSettings.scheduleMonFri}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-[#8C9A90]">Saturday:</span>
-                <span className="font-mono font-medium">{siteSettings.scheduleSat}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-[#8C9A90]">Sunday:</span>
-                <span className="text-[11px] text-[#C9A56A] font-semibold">{siteSettings.scheduleSun}</span>
-              </div>
-              {siteSettings.scheduleHolidays && (
-                <div className="text-[10px] text-[#8C9A90] italic pt-1 border-t border-white/5">
-                  *{siteSettings.scheduleHolidays}
+          {(siteSettings.scheduleMonFri?.trim() || siteSettings.scheduleSat?.trim() || siteSettings.scheduleSun?.trim() || siteSettings.scheduleHolidays?.trim()) && (
+            <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-2xl bg-[#C9A56A]/10 border border-[#C9A56A]/30 flex items-center justify-center text-[#C9A56A]">
+                  <Clock className="w-5 h-5" />
                 </div>
-              )}
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#C9A56A] block">
+                  Atelier Timetable
+                </span>
+                <h3 className="font-serif text-lg font-bold text-white">Store Operating Hours</h3>
+                <p className="text-xs text-[#8C9A90] font-light">
+                  Public opening schedule &amp; bespoke private appointments.
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-white/10 space-y-1.5 text-xs text-[#E9DFD1]">
+                {siteSettings.scheduleMonFri?.trim() && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#8C9A90]">Mon – Fri:</span>
+                    <span className="font-mono font-medium">{siteSettings.scheduleMonFri}</span>
+                  </div>
+                )}
+                {siteSettings.scheduleSat?.trim() && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#8C9A90]">Saturday:</span>
+                    <span className="font-mono font-medium">{siteSettings.scheduleSat}</span>
+                  </div>
+                )}
+                {siteSettings.scheduleSun?.trim() && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#8C9A90]">Sunday:</span>
+                    <span className="text-[11px] text-[#C9A56A] font-semibold">{siteSettings.scheduleSun}</span>
+                  </div>
+                )}
+                {siteSettings.scheduleHolidays?.trim() && (
+                  <div className="text-[10px] text-[#8C9A90] italic pt-1 border-t border-white/5">
+                    *{siteSettings.scheduleHolidays}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Card 4: Official Social Media Accounts */}
           <div className="bg-[#0F1714] rounded-3xl p-6 border border-[#C9A56A]/30 text-[#E9DFD1] shadow-xl space-y-3 flex flex-col justify-between">

@@ -798,49 +798,68 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     whatsapp: { enabled: true, url: 'https://wa.me/447911123456', label: 'WhatsApp Concierge' }
   },
 
-  companyName: 'Atelier Living Ltd',
-  primaryPhone: '+44 (0)20 7946 0188',
-  mobileNumber: '+44 7911 123456',
-  whatsappNumber: '+44 7911 123456',
-  generalEmail: 'concierge@atelier-living.com',
-  vipEmail: 'vip@atelier-living.com',
-  pressEmail: 'press@atelier-living.com',
-  tradeEmail: 'trade@atelier-living.com',
-  flagshipAddress: '48 Berkeley Square, Mayfair, London W1J 5AW',
+  companyName: 'Atelier Living',
+  primaryPhone: '',
+  mobileNumber: '',
+  whatsappNumber: '',
+  generalEmail: '',
+  vipEmail: '',
+  pressEmail: '',
+  tradeEmail: '',
+  flagshipAddress: '',
 
-  scheduleMonFri: '09:30 - 18:30',
-  scheduleSat: '10:00 - 17:00',
-  scheduleSun: 'By Private Appointment Only',
-  scheduleHolidays: 'Closed on UK & EU Bank Holidays',
+  scheduleMonFri: '',
+  scheduleSat: '',
+  scheduleSun: '',
+  scheduleHolidays: '',
 
   // Floating WhatsApp Concierge Widget
   whatsappFloatingEnabled: true,
   whatsappFloatingPosition: 'bottom-right',
-  whatsappFloatingNumber: '+44 7911 123456',
+  whatsappFloatingNumber: '',
   whatsappFloatingMessage: 'Hello Atelier Living Concierge, I would like to inquire about bespoke furnishings.',
   whatsappFloatingTooltip: 'Chat with Concierge'
 };
 
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
   id: 'default',
-  companyName: 'Atelier Living Ltd',
-  primaryPhone: '+44 (0)20 7946 0188',
-  mobileNumber: '+44 7911 123456',
-  whatsappNumber: '+44 7911 123456',
-  generalEmail: 'concierge@atelier-living.com',
-  vipEmail: 'vip@atelier-living.com',
-  pressEmail: 'press@atelier-living.com',
-  tradeEmail: 'trade@atelier-living.com',
-  scheduleMonFri: '09:30 - 18:30',
-  scheduleSat: '10:00 - 17:00',
-  scheduleSun: 'By Private Appointment Only',
-  scheduleHolidays: 'Closed on UK & EU Bank Holidays',
-  instagramUrl: 'https://instagram.com/atelierliving',
-  pinterestUrl: 'https://pinterest.com/atelierliving',
-  linkedinUrl: 'https://linkedin.com/company/atelier-living',
-  youtubeUrl: 'https://youtube.com/@atelierliving',
-  twitterUrl: 'https://twitter.com/atelierliving',
-  facebookUrl: 'https://facebook.com/atelierliving'
+  companyName: 'Atelier Living',
+  primaryPhone: '',
+  mobileNumber: '',
+  whatsappNumber: '',
+  generalEmail: '',
+  vipEmail: '',
+  pressEmail: '',
+  tradeEmail: '',
+  scheduleMonFri: '',
+  scheduleSat: '',
+  scheduleSun: '',
+  scheduleHolidays: '',
+  instagramUrl: '',
+  pinterestUrl: '',
+  linkedinUrl: '',
+  youtubeUrl: '',
+  twitterUrl: '',
+  facebookUrl: ''
+};
+
+export const getCachedSiteSettings = (): SiteSettings => {
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = localStorage.getItem('atelier_site_settings');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...DEFAULT_SITE_SETTINGS,
+          ...parsed,
+          socialLinks: { ...DEFAULT_SITE_SETTINGS.socialLinks, ...(parsed.socialLinks || {}) }
+        };
+      }
+    } catch {
+      // Fallback to default settings
+    }
+  }
+  return DEFAULT_SITE_SETTINGS;
 };
 
 /**
@@ -1031,28 +1050,32 @@ export const fetchContactSettingsFromSupabase = async (): Promise<ContactSetting
         .maybeSingle();
 
       if (!error && data) {
-        return {
+        const contactRes: ContactSettings = {
           id: data.id,
-          companyName: data.company_name || DEFAULT_CONTACT_SETTINGS.companyName,
-          primaryPhone: data.primary_phone || DEFAULT_CONTACT_SETTINGS.primaryPhone,
-          mobileNumber: data.mobile_number || DEFAULT_CONTACT_SETTINGS.mobileNumber,
-          whatsappNumber: data.whatsapp_number || DEFAULT_CONTACT_SETTINGS.whatsappNumber,
-          generalEmail: data.general_email || DEFAULT_CONTACT_SETTINGS.generalEmail,
-          vipEmail: data.vip_email || DEFAULT_CONTACT_SETTINGS.vipEmail,
-          pressEmail: data.press_email || DEFAULT_CONTACT_SETTINGS.pressEmail,
-          tradeEmail: data.trade_email || DEFAULT_CONTACT_SETTINGS.tradeEmail,
-          scheduleMonFri: data.schedule_mon_fri || DEFAULT_CONTACT_SETTINGS.scheduleMonFri,
-          scheduleSat: data.schedule_sat || DEFAULT_CONTACT_SETTINGS.scheduleSat,
-          scheduleSun: data.schedule_sun || DEFAULT_CONTACT_SETTINGS.scheduleSun,
-          scheduleHolidays: data.schedule_holidays || DEFAULT_CONTACT_SETTINGS.scheduleHolidays,
-          instagramUrl: data.instagram_url || DEFAULT_CONTACT_SETTINGS.instagramUrl,
-          pinterestUrl: data.pinterest_url || DEFAULT_CONTACT_SETTINGS.pinterestUrl,
-          linkedinUrl: data.linkedin_url || DEFAULT_CONTACT_SETTINGS.linkedinUrl,
-          youtubeUrl: data.youtube_url || DEFAULT_CONTACT_SETTINGS.youtubeUrl,
-          twitterUrl: data.twitter_url || DEFAULT_CONTACT_SETTINGS.twitterUrl,
-          facebookUrl: data.facebook_url || DEFAULT_CONTACT_SETTINGS.facebookUrl,
+          companyName: data.company_name ?? DEFAULT_CONTACT_SETTINGS.companyName,
+          primaryPhone: data.primary_phone ?? '',
+          mobileNumber: data.mobile_number ?? '',
+          whatsappNumber: data.whatsapp_number ?? '',
+          generalEmail: data.general_email ?? '',
+          vipEmail: data.vip_email ?? '',
+          pressEmail: data.press_email ?? '',
+          tradeEmail: data.trade_email ?? '',
+          scheduleMonFri: data.schedule_mon_fri ?? '',
+          scheduleSat: data.schedule_sat ?? '',
+          scheduleSun: data.schedule_sun ?? '',
+          scheduleHolidays: data.schedule_holidays ?? '',
+          instagramUrl: data.instagram_url ?? '',
+          pinterestUrl: data.pinterest_url ?? '',
+          linkedinUrl: data.linkedin_url ?? '',
+          youtubeUrl: data.youtube_url ?? '',
+          twitterUrl: data.twitter_url ?? '',
+          facebookUrl: data.facebook_url ?? '',
           updatedAt: data.updated_at
         };
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('atelier_contact_settings', JSON.stringify(contactRes));
+        }
+        return contactRes;
       }
     } catch (err) {
       console.warn('Error fetching contact settings from Supabase:', err);
@@ -1191,30 +1214,34 @@ export const fetchSiteSettingsFromSupabase = async (): Promise<SiteSettings> => 
             ? { ...DEFAULT_SITE_SETTINGS.socialLinks, ...data.social_links }
             : DEFAULT_SITE_SETTINGS.socialLinks,
 
-          companyName: data.company_name || DEFAULT_SITE_SETTINGS.companyName,
-          primaryPhone: data.primary_phone || DEFAULT_SITE_SETTINGS.primaryPhone,
-          mobileNumber: data.mobile_number || DEFAULT_SITE_SETTINGS.mobileNumber,
-          whatsappNumber: data.whatsapp_number || DEFAULT_SITE_SETTINGS.whatsappNumber,
-          generalEmail: data.general_email || DEFAULT_SITE_SETTINGS.generalEmail,
-          vipEmail: data.vip_email || DEFAULT_SITE_SETTINGS.vipEmail,
-          pressEmail: data.press_email || DEFAULT_SITE_SETTINGS.pressEmail,
-          tradeEmail: data.trade_email || DEFAULT_SITE_SETTINGS.tradeEmail,
-          flagshipAddress: data.flagship_address || DEFAULT_SITE_SETTINGS.flagshipAddress,
+          companyName: data.company_name ?? DEFAULT_SITE_SETTINGS.companyName,
+          primaryPhone: data.primary_phone ?? '',
+          mobileNumber: data.mobile_number ?? '',
+          whatsappNumber: data.whatsapp_number ?? '',
+          generalEmail: data.general_email ?? '',
+          vipEmail: data.vip_email ?? '',
+          pressEmail: data.press_email ?? '',
+          tradeEmail: data.trade_email ?? '',
+          flagshipAddress: data.flagship_address ?? '',
 
-          scheduleMonFri: data.schedule_mon_fri || DEFAULT_SITE_SETTINGS.scheduleMonFri,
-          scheduleSat: data.schedule_sat || DEFAULT_SITE_SETTINGS.scheduleSat,
-          scheduleSun: data.schedule_sun || DEFAULT_SITE_SETTINGS.scheduleSun,
-          scheduleHolidays: data.schedule_holidays || DEFAULT_SITE_SETTINGS.scheduleHolidays,
+          scheduleMonFri: data.schedule_mon_fri ?? '',
+          scheduleSat: data.schedule_sat ?? '',
+          scheduleSun: data.schedule_sun ?? '',
+          scheduleHolidays: data.schedule_holidays ?? '',
 
           // Floating WhatsApp Concierge Widget
           whatsappFloatingEnabled: data.whatsapp_floating_enabled ?? DEFAULT_SITE_SETTINGS.whatsappFloatingEnabled,
           whatsappFloatingPosition: data.whatsapp_floating_position || DEFAULT_SITE_SETTINGS.whatsappFloatingPosition,
-          whatsappFloatingNumber: data.whatsapp_floating_number || DEFAULT_SITE_SETTINGS.whatsappFloatingNumber,
-          whatsappFloatingMessage: data.whatsapp_floating_message || DEFAULT_SITE_SETTINGS.whatsappFloatingMessage,
-          whatsappFloatingTooltip: data.whatsapp_floating_tooltip || DEFAULT_SITE_SETTINGS.whatsappFloatingTooltip,
+          whatsappFloatingNumber: data.whatsapp_floating_number ?? '',
+          whatsappFloatingMessage: data.whatsapp_floating_message ?? DEFAULT_SITE_SETTINGS.whatsappFloatingMessage,
+          whatsappFloatingTooltip: data.whatsapp_floating_tooltip ?? DEFAULT_SITE_SETTINGS.whatsappFloatingTooltip,
 
           updatedAt: data.updated_at
         };
+
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('atelier_site_settings', JSON.stringify(settings));
+        }
 
         return settings;
       }

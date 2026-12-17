@@ -19,7 +19,7 @@ import { ToastProvider } from './components/ui/ToastNotification';
 import {
   fetchProjectsFromSupabase,
   fetchSiteSettingsFromSupabase,
-  DEFAULT_SITE_SETTINGS,
+  getCachedSiteSettings,
   DEFAULT_TESTIMONIALS,
   DEFAULT_BRANDS_DATA,
   DEFAULT_STORY_SETTINGS,
@@ -108,7 +108,7 @@ export function App() {
   const [selectedProjectModal, setSelectedProjectModal] = useState<Project | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [projectsList, setProjectsList] = useState<Project[]>(PROJECTS_DATA);
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => getCachedSiteSettings());
   const [testimonialsList, setTestimonialsList] = useState<Testimonial[]>(DEFAULT_TESTIMONIALS);
   const [brandsList, setBrandsList] = useState<BrandPartner[]>(DEFAULT_BRANDS_DATA);
   const [storySettings, setStorySettings] = useState<StorySettings>(DEFAULT_STORY_SETTINGS);
