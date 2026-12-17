@@ -1178,7 +1178,12 @@ export const fetchSiteSettingsFromSupabase = async (): Promise<SiteSettings> => 
           headerLogoSubtitle: data.header_logo_subtitle || DEFAULT_SITE_SETTINGS.headerLogoSubtitle,
 
           // Header Styling & Layout Options
-          collectionCardStyle: data.collection_card_style || DEFAULT_SITE_SETTINGS.collectionCardStyle,
+          collectionCardStyle:
+            data.collection_card_style ||
+            (typeof window !== 'undefined'
+              ? (localStorage.getItem('atelier_collection_card_style') as any)
+              : null) ||
+            DEFAULT_SITE_SETTINGS.collectionCardStyle,
           headerFontSize: data.header_font_size || DEFAULT_SITE_SETTINGS.headerFontSize,
           headerItemSpacing: data.header_item_spacing || DEFAULT_SITE_SETTINGS.headerItemSpacing,
           headerFontWeight: data.header_font_weight || DEFAULT_SITE_SETTINGS.headerFontWeight,
@@ -1297,9 +1302,15 @@ export const updateSiteSettingsInSupabase = async (
   settings: SiteSettings,
   adminEmail: string
 ): Promise<boolean> => {
-  // 1. Sync to LocalStorage
+  // 1. Sync to LocalStorage & notify listeners immediately
   try {
-    localStorage.setItem('atelier_site_settings', JSON.stringify(settings));
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('atelier_site_settings', JSON.stringify(settings));
+      if (settings.collectionCardStyle) {
+        localStorage.setItem('atelier_collection_card_style', settings.collectionCardStyle);
+      }
+      window.dispatchEvent(new Event('atelier_site_settings_updated'));
+    }
 
     // Also maintain legacy contact_settings for backward compatibility
     const legacyContact: ContactSettings = {

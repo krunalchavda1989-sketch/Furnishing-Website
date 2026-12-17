@@ -412,7 +412,11 @@ export function App() {
     const handleFooterUpdated = () => {
       loadLiveFooterSettings();
     };
+    const handleSiteSettingsUpdated = () => {
+      setSiteSettings(getCachedSiteSettings());
+    };
     window.addEventListener('storage', handleStorage);
+    window.addEventListener('atelier_site_settings_updated', handleSiteSettingsUpdated);
     window.addEventListener('atelier_collections_updated', handleCollectionsUpdated);
     window.addEventListener('atelier_experience_updated', handleExperienceUpdated);
     window.addEventListener('atelier_why_updated', handleWhyUpdated);
@@ -422,6 +426,7 @@ export function App() {
     window.addEventListener('atelier_footer_updated', handleFooterUpdated);
     return () => {
       window.removeEventListener('storage', handleStorage);
+    window.removeEventListener('atelier_site_settings_updated', handleSiteSettingsUpdated);
       window.removeEventListener('atelier_collections_updated', handleCollectionsUpdated);
       window.removeEventListener('atelier_experience_updated', handleExperienceUpdated);
       window.removeEventListener('atelier_why_updated', handleWhyUpdated);

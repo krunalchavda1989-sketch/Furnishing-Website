@@ -80,52 +80,41 @@ export const HomePage: React.FC<HomePageProps> = ({
   const activeCollections = (collections && collections.length > 0 ? collections.filter((c) => c.isVisible !== false) : CORE_COLLECTIONS);
 
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
-  const collectionsScrollRef = useRef<HTMLDivElement>(null);
-  const isDraggingRef = useRef(false);
-  const dragMovedRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragScrollLeftRef = useRef(0);
+  const collectionsSectionRef = useRef<HTMLElement>(null);
+  const collectionsViewportRef = useRef<HTMLDivElement>(null);
+  const collectionsTrackRef = useRef<HTMLDivElement>(null);
+  const [collectionsScrollOffset, setCollectionsScrollOffset] = useState(0);
+  const [collectionsProgress, setCollectionsProgress] = useState(0);
 
-  const handleCollectionsWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const el = collectionsScrollRef.current;
-    if (!el || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const atStart = el.scrollLeft <= 1;
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
-    if ((e.deltaY > 0 && !atEnd) || (e.deltaY < 0 && !atStart)) {
-      e.preventDefault();
-      el.scrollLeft += e.deltaY * 1.15;
-    }
-  };
+  useEffect(() => {
+    const updateCollectionsScroll = () => {
+      if (window.innerWidth < 1024) {
+        setCollectionsScrollOffset(0);
+        setCollectionsProgress(0);
+        return;
+      }
+      const section = collectionsSectionRef.current;
+      const viewport = collectionsViewportRef.current;
+      const track = collectionsTrackRef.current;
+      if (!section || !viewport || !track) return;
 
-  const handleCollectionsMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = collectionsScrollRef.current;
-    if (!el) return;
-    isDraggingRef.current = true;
-    dragMovedRef.current = false;
-    dragStartXRef.current = e.pageX - el.offsetLeft;
-    dragScrollLeftRef.current = el.scrollLeft;
-  };
+      const maxTranslate = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      const rect = section.getBoundingClientRect();
+      const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+      const rawProgress = -rect.top / totalScrollable;
+      const clamped = Math.min(1, Math.max(0, rawProgress));
+      setCollectionsProgress(clamped);
+      setCollectionsScrollOffset(clamped * maxTranslate);
+    };
 
-  const handleCollectionsMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = collectionsScrollRef.current;
-    if (!isDraggingRef.current || !el) return;
-    const x = e.pageX - el.offsetLeft;
-    const walk = x - dragStartXRef.current;
-    if (Math.abs(walk) > 6) {
-      dragMovedRef.current = true;
-    }
-    el.scrollLeft = dragScrollLeftRef.current - walk * 1.25;
-  };
-
-  const handleCollectionsMouseUpOrLeave = () => {
-    isDraggingRef.current = false;
-  };
-
-  const scrollCollectionsBy = (dir: -1 | 1) => {
-    const el = collectionsScrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 380, behavior: 'smooth' });
-  };
+    updateCollectionsScroll();
+    window.addEventListener('scroll', updateCollectionsScroll, { passive: true });
+    window.addEventListener('resize', updateCollectionsScroll);
+    return () => {
+      window.removeEventListener('scroll', updateCollectionsScroll);
+      window.removeEventListener('resize', updateCollectionsScroll);
+    };
+  }, [activeCollections.length, collectionCardStyle]);
 
   // Auto cycle testimonials every 7 seconds
   useEffect(() => {
@@ -334,77 +323,70 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       case 'collections':
         return (
-          <section id="curated-collections" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-              <div>
-                <span className="text-xs uppercase tracking-widest text-[#C9A56A] font-semibold block mb-1">
-                  OUR COLLECTIONS
-                </span>
-                <h2 className="font-serif text-3xl sm:text-5xl text-[#0F1714] font-normal">
-                  Everything Your Space Deserves
-                </h2>
-              </div>
-
-              <div className="flex items-center justify-between md:justify-end gap-4">
+          <section
+            id="curated-collections"
+            ref={collectionsSectionRef}
+            className="relative lg:h-[220vh]"
+          >
+            <div className="lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-4">
+              <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                  <span className="text-xs uppercase tracking-widest text-[#C9A56A] font-semibold block mb-1">
+                    OUR COLLECTIONS
+                  </span>
+                  <h2 className="font-serif text-3xl sm:text-5xl text-[#0F1714] font-normal">
+                    Everything Your Space Deserves
+                  </h2>
+                </div>
                 <p className="text-xs sm:text-sm text-[#8C9A90] max-w-sm font-light leading-relaxed">
-                  Scroll or drag to explore our curated furnishing collections.
+                  Scroll down to glide through our curated furnishing collections.
                 </p>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => scrollCollectionsBy(-1)}
-                    aria-label="Scroll collections left"
-                    className="w-10 h-10 rounded-full border border-[#C9A56A]/50 bg-white text-[#0F1714] hover:bg-[#C9A56A] transition-all flex items-center justify-center shadow-sm cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollCollectionsBy(1)}
-                    aria-label="Scroll collections right"
-                    className="w-10 h-10 rounded-full border border-[#C9A56A]/50 bg-white text-[#0F1714] hover:bg-[#C9A56A] transition-all flex items-center justify-center shadow-sm cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+              </div>
+
+              {/* Desktop: Parallel Scroll-Linked Horizontal Track; Mobile: Touch Swipe */}
+              <div
+                ref={collectionsViewportRef}
+                className="overflow-x-auto lg:overflow-hidden pb-4 lg:pb-2"
+              >
+                <div
+                  ref={collectionsTrackRef}
+                  style={{
+                    transform: `translate3d(-${collectionsScrollOffset}px, 0, 0)`
+                  }}
+                  className="flex gap-6 sm:gap-8 transition-transform duration-150 ease-out will-change-transform"
+                >
+                  {activeCollections.map((cat) => (
+                    <div
+                      key={cat.id}
+                      className="shrink-0 w-[280px] sm:w-[320px] lg:w-[345px]"
+                    >
+                      <CategoryTile
+                        category={cat}
+                        cardStyle={collectionCardStyle}
+                        onClick={(catId) => onNavigate('category', catId)}
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
 
-            <div
-              ref={collectionsScrollRef}
-              onWheel={handleCollectionsWheel}
-              onMouseDown={handleCollectionsMouseDown}
-              onMouseMove={handleCollectionsMouseMove}
-              onMouseUp={handleCollectionsMouseUpOrLeave}
-              onMouseLeave={handleCollectionsMouseUpOrLeave}
-              className="flex gap-6 sm:gap-8 overflow-x-auto pb-6 snap-x snap-mandatory cursor-grab active:cursor-grabbing scroll-smooth [scrollbar-width:thin] [scrollbar-color:#C9A56A_transparent]"
-            >
-              {activeCollections.map((cat) => (
+              {/* Scroll Progress Bar (Desktop) */}
+              <div className="hidden lg:block mt-4 h-[2px] w-full bg-[#C9A56A]/20 rounded-full overflow-hidden">
                 <div
-                  key={cat.id}
-                  className="shrink-0 w-[290px] sm:w-[330px] lg:w-[355px] snap-start"
-                >
-                  <CategoryTile
-                    category={cat}
-                    cardStyle={collectionCardStyle}
-                    onClick={(catId) => {
-                      if (!dragMovedRef.current) {
-                        onNavigate('category', catId);
-                      }
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+                  className="h-full bg-[#C9A56A] transition-all duration-150"
+                  style={{ width: `${Math.max(12, collectionsProgress * 100)}%` }}
+                />
+              </div>
 
-            <div className="mt-8 sm:mt-12 text-center">
-              <button
-                onClick={() => onNavigate('collections')}
-                className="px-10 py-4 rounded-full bg-[#0F1714] text-[#E9DFD1] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest inline-flex items-center space-x-3 shadow-xl group cursor-pointer border border-[#C9A56A]/40"
-              >
-                <span>View All Collections</span>
-                <ArrowRight className="w-4 h-4 text-[#C9A56A] group-hover:text-[#0F1714] group-hover:translate-x-1 transition-all" />
-              </button>
+              <div className="mt-8 text-center">
+                <button
+                  onClick={() => onNavigate('collections')}
+                  className="px-10 py-4 rounded-full bg-[#0F1714] text-[#E9DFD1] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest inline-flex items-center space-x-3 shadow-xl group cursor-pointer border border-[#C9A56A]/40"
+                >
+                  <span>View All Collections</span>
+                  <ArrowRight className="w-4 h-4 text-[#C9A56A] group-hover:text-[#0F1714] group-hover:translate-x-1 transition-all" />
+                </button>
+              </div>
             </div>
           </section>
         );
