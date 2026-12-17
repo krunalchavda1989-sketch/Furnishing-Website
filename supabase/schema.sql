@@ -4,7 +4,36 @@
 -- https://supabase.com/dashboard/project/ywsmtfhzlhljeqetmvol/sql
 -- =======================================================
 
--- 1. Create Products Catalog Table
+-- 1. Create Admin Users Table & Security Helper FIRST (required by RLS policies below)
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  role TEXT DEFAULT 'Master Curator',
+  status TEXT DEFAULT 'Active' CHECK (status IN ('Active', 'Suspended')),
+  last_login TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- Security Helper: Verify authenticated Supabase user is an Active Admin
+CREATE OR REPLACE FUNCTION public.is_active_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    auth.role() = 'authenticated'
+    AND EXISTS (
+      SELECT 1
+      FROM public.admin_users
+      WHERE lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+        AND status = 'Active'
+    );
+$$;
+
+-- 2. Create Products Catalog Table
 CREATE TABLE IF NOT EXISTS public.products (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -25,26 +54,28 @@ ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public read products" ON public.products;
 CREATE POLICY "Public read products" ON public.products FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify products" ON public.products;
-CREATE POLICY "Admin modify products" ON public.products FOR ALL USING (true);
+DROP POLICY IF EXISTS "Admin insert products" ON public.products;
+DROP POLICY IF EXISTS "Admin update products" ON public.products;
+DROP POLICY IF EXISTS "Admin delete products" ON public.products;
+CREATE POLICY "Admin insert products" ON public.products FOR INSERT WITH CHECK (public.is_active_admin());
+CREATE POLICY "Admin update products" ON public.products FOR UPDATE USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
+CREATE POLICY "Admin delete products" ON public.products FOR DELETE USING (public.is_active_admin());
 
--- 3. Create Admin Users Table
-CREATE TABLE IF NOT EXISTS public.admin_users (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  email TEXT UNIQUE NOT NULL,
-  role TEXT DEFAULT 'Master Curator',
-  status TEXT DEFAULT 'Active' CHECK (status IN ('Active', 'Suspended')),
-  last_login TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
+-- 3. Admin Users RLS Policies
 
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Admin select users" ON public.admin_users;
-CREATE POLICY "Admin select users" ON public.admin_users FOR SELECT USING (true);
+CREATE POLICY "Admin select users" ON public.admin_users FOR SELECT USING (
+  auth.role() = 'authenticated'
+  AND (
+    lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+    OR public.is_active_admin()
+  )
+);
 DROP POLICY IF EXISTS "Admin modify users" ON public.admin_users;
-CREATE POLICY "Admin modify users" ON public.admin_users FOR ALL USING (true);
+CREATE POLICY "Admin modify users" ON public.admin_users FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
--- 4. Create Admin Audit Logs Table
+-- 4. Create Admin Audit Logs Table (Append-only for active admins)
 CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   admin_email TEXT NOT NULL,
@@ -55,11 +86,10 @@ CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
 
 ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Admin read audit logs" ON public.admin_audit_logs;
-CREATE POLICY "Admin read audit logs" ON public.admin_audit_logs FOR SELECT USING (true);
+CREATE POLICY "Admin read audit logs" ON public.admin_audit_logs FOR SELECT USING (public.is_active_admin());
 DROP POLICY IF EXISTS "Admin insert audit logs" ON public.admin_audit_logs;
-CREATE POLICY "Admin insert audit logs" ON public.admin_audit_logs FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admin insert audit logs" ON public.admin_audit_logs FOR INSERT WITH CHECK (public.is_active_admin());
 DROP POLICY IF EXISTS "Admin delete audit logs" ON public.admin_audit_logs;
-CREATE POLICY "Admin delete audit logs" ON public.admin_audit_logs FOR DELETE USING (true);
 
 -- 5. Create Contact Inquiries Table
 CREATE TABLE IF NOT EXISTS public.contact_inquiries (
@@ -79,9 +109,12 @@ ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public insert contact_inquiries" ON public.contact_inquiries;
 CREATE POLICY "Public insert contact_inquiries" ON public.contact_inquiries FOR INSERT WITH CHECK (true);
 DROP POLICY IF EXISTS "Admin select contact_inquiries" ON public.contact_inquiries;
-CREATE POLICY "Admin select contact_inquiries" ON public.contact_inquiries FOR SELECT USING (true);
+CREATE POLICY "Admin select contact_inquiries" ON public.contact_inquiries FOR SELECT USING (public.is_active_admin());
 DROP POLICY IF EXISTS "Admin modify contact_inquiries" ON public.contact_inquiries;
-CREATE POLICY "Admin modify contact_inquiries" ON public.contact_inquiries FOR ALL USING (true);
+DROP POLICY IF EXISTS "Admin update contact_inquiries" ON public.contact_inquiries;
+DROP POLICY IF EXISTS "Admin delete contact_inquiries" ON public.contact_inquiries;
+CREATE POLICY "Admin update contact_inquiries" ON public.contact_inquiries FOR UPDATE USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
+CREATE POLICY "Admin delete contact_inquiries" ON public.contact_inquiries FOR DELETE USING (public.is_active_admin());
 
 -- 6. Create Newsletter Subscribers Table
 CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
@@ -96,9 +129,12 @@ ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public insert newsletter_subscribers" ON public.newsletter_subscribers;
 CREATE POLICY "Public insert newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
 DROP POLICY IF EXISTS "Admin select newsletter_subscribers" ON public.newsletter_subscribers;
-CREATE POLICY "Admin select newsletter_subscribers" ON public.newsletter_subscribers FOR SELECT USING (true);
+CREATE POLICY "Admin select newsletter_subscribers" ON public.newsletter_subscribers FOR SELECT USING (public.is_active_admin());
 DROP POLICY IF EXISTS "Admin modify newsletter_subscribers" ON public.newsletter_subscribers;
-CREATE POLICY "Admin modify newsletter_subscribers" ON public.newsletter_subscribers FOR ALL USING (true);
+DROP POLICY IF EXISTS "Admin update newsletter_subscribers" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Admin delete newsletter_subscribers" ON public.newsletter_subscribers;
+CREATE POLICY "Admin update newsletter_subscribers" ON public.newsletter_subscribers FOR UPDATE USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
+CREATE POLICY "Admin delete newsletter_subscribers" ON public.newsletter_subscribers FOR DELETE USING (public.is_active_admin());
 
 -- 7. Create Showrooms / Atelier Locations Table
 CREATE TABLE IF NOT EXISTS public.showrooms (
@@ -121,7 +157,7 @@ ALTER TABLE public.showrooms ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select showrooms" ON public.showrooms;
 CREATE POLICY "Public select showrooms" ON public.showrooms FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify showrooms" ON public.showrooms;
-CREATE POLICY "Admin modify showrooms" ON public.showrooms FOR ALL USING (true);
+CREATE POLICY "Admin modify showrooms" ON public.showrooms FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 8. Create Global Contact Settings Table
 CREATE TABLE IF NOT EXISTS public.contact_settings (
@@ -151,7 +187,7 @@ ALTER TABLE public.contact_settings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select contact_settings" ON public.contact_settings;
 CREATE POLICY "Public select contact_settings" ON public.contact_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify contact_settings" ON public.contact_settings;
-CREATE POLICY "Admin modify contact_settings" ON public.contact_settings FOR ALL USING (true);
+CREATE POLICY "Admin modify contact_settings" ON public.contact_settings FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 9. Create Projects / Portfolio Table
 CREATE TABLE IF NOT EXISTS public.projects (
@@ -172,7 +208,7 @@ ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select projects" ON public.projects;
 CREATE POLICY "Public select projects" ON public.projects FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify projects" ON public.projects;
-CREATE POLICY "Admin modify projects" ON public.projects FOR ALL USING (true);
+CREATE POLICY "Admin modify projects" ON public.projects FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 10. Create Site Branding, Navigation & Global Settings Table
 CREATE TABLE IF NOT EXISTS public.site_settings (
@@ -247,7 +283,7 @@ ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select site_settings" ON public.site_settings;
 CREATE POLICY "Public select site_settings" ON public.site_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify site_settings" ON public.site_settings;
-CREATE POLICY "Admin modify site_settings" ON public.site_settings FOR ALL USING (true);
+CREATE POLICY "Admin modify site_settings" ON public.site_settings FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 11. Create Client Testimonials Table
 CREATE TABLE IF NOT EXISTS public.testimonials (
@@ -270,7 +306,7 @@ ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select testimonials" ON public.testimonials;
 CREATE POLICY "Public select testimonials" ON public.testimonials FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify testimonials" ON public.testimonials;
-CREATE POLICY "Admin modify testimonials" ON public.testimonials FOR ALL USING (true);
+CREATE POLICY "Admin modify testimonials" ON public.testimonials FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 12. Create Brand Partners Table
 CREATE TABLE IF NOT EXISTS public.brand_partners (
@@ -295,7 +331,7 @@ ALTER TABLE public.brand_partners ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select brand_partners" ON public.brand_partners;
 CREATE POLICY "Public select brand_partners" ON public.brand_partners FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify brand_partners" ON public.brand_partners;
-CREATE POLICY "Admin modify brand_partners" ON public.brand_partners FOR ALL USING (true);
+CREATE POLICY "Admin modify brand_partners" ON public.brand_partners FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 13. Create Our Story & Heritage Settings Table
 CREATE TABLE IF NOT EXISTS public.story_settings (
@@ -368,7 +404,7 @@ ALTER TABLE public.story_settings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select story_settings" ON public.story_settings;
 CREATE POLICY "Public select story_settings" ON public.story_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify story_settings" ON public.story_settings;
-CREATE POLICY "Admin modify story_settings" ON public.story_settings FOR ALL USING (true);
+CREATE POLICY "Admin modify story_settings" ON public.story_settings FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- 14. Create Homepage Hero Showcase Slider Table
 CREATE TABLE IF NOT EXISTS public.hero_slides (
@@ -388,7 +424,7 @@ ALTER TABLE public.hero_slides ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select hero_slides" ON public.hero_slides;
 CREATE POLICY "Public select hero_slides" ON public.hero_slides FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify hero_slides" ON public.hero_slides;
-CREATE POLICY "Admin modify hero_slides" ON public.hero_slides FOR ALL USING (true);
+CREATE POLICY "Admin modify hero_slides" ON public.hero_slides FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- =======================================================
 -- INITIAL DEFAULT SEED DATA INSERTION
@@ -523,7 +559,7 @@ ALTER TABLE public.marketing_settings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select marketing_settings" ON public.marketing_settings;
 CREATE POLICY "Public select marketing_settings" ON public.marketing_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify marketing_settings" ON public.marketing_settings;
-CREATE POLICY "Admin modify marketing_settings" ON public.marketing_settings FOR ALL USING (true);
+CREATE POLICY "Admin modify marketing_settings" ON public.marketing_settings FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- Seed Default Marketing Settings
 INSERT INTO public.marketing_settings (id, webmaster, pages_seo, google_analytics, meta_pixel, code_injection)
@@ -702,7 +738,7 @@ ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select collections" ON public.collections;
 CREATE POLICY "Public select collections" ON public.collections FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify collections" ON public.collections;
-CREATE POLICY "Admin modify collections" ON public.collections FOR ALL USING (true);
+CREATE POLICY "Admin modify collections" ON public.collections FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 -- Seed Core 6 Collections (Storefront Architecture)
 INSERT INTO public.collections (id, slug, title, subtitle, description, hero_image, "order", is_visible)
@@ -795,7 +831,7 @@ ALTER TABLE public.atelier_experience ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select atelier_experience" ON public.atelier_experience;
 CREATE POLICY "Public select atelier_experience" ON public.atelier_experience FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify atelier_experience" ON public.atelier_experience;
-CREATE POLICY "Admin modify atelier_experience" ON public.atelier_experience FOR ALL USING (true);
+CREATE POLICY "Admin modify atelier_experience" ON public.atelier_experience FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.atelier_experience (
   id, badge, heading_primary, heading_accent, intro_text, cta_label, steps, is_visible
@@ -872,7 +908,7 @@ ALTER TABLE public.why_atelier_living ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select why_atelier_living" ON public.why_atelier_living;
 CREATE POLICY "Public select why_atelier_living" ON public.why_atelier_living FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify why_atelier_living" ON public.why_atelier_living;
-CREATE POLICY "Admin modify why_atelier_living" ON public.why_atelier_living FOR ALL USING (true);
+CREATE POLICY "Admin modify why_atelier_living" ON public.why_atelier_living FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.why_atelier_living (
   id, badge, heading_primary, heading_accent, subtitle, cta_label, pillars, is_visible
@@ -969,7 +1005,7 @@ ALTER TABLE public.designers_architects_section ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select designers_architects_section" ON public.designers_architects_section;
 CREATE POLICY "Public select designers_architects_section" ON public.designers_architects_section FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify designers_architects_section" ON public.designers_architects_section;
-CREATE POLICY "Admin modify designers_architects_section" ON public.designers_architects_section FOR ALL USING (true);
+CREATE POLICY "Admin modify designers_architects_section" ON public.designers_architects_section FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.designers_architects_section (
   id, badge, heading_primary, heading_accent, paragraphs, highlights, cta_label, hero_image, image_caption, is_visible
@@ -1026,7 +1062,7 @@ ALTER TABLE public.final_cta_section ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select final_cta_section" ON public.final_cta_section;
 CREATE POLICY "Public select final_cta_section" ON public.final_cta_section FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify final_cta_section" ON public.final_cta_section;
-CREATE POLICY "Admin modify final_cta_section" ON public.final_cta_section FOR ALL USING (true);
+CREATE POLICY "Admin modify final_cta_section" ON public.final_cta_section FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.final_cta_section (
   id, badge, heading_primary, heading_accent, description, cta_label, background_image, is_visible
@@ -1064,7 +1100,7 @@ ALTER TABLE public.home_section_layout ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select home_section_layout" ON public.home_section_layout;
 CREATE POLICY "Public select home_section_layout" ON public.home_section_layout FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify home_section_layout" ON public.home_section_layout;
-CREATE POLICY "Admin modify home_section_layout" ON public.home_section_layout FOR ALL USING (true);
+CREATE POLICY "Admin modify home_section_layout" ON public.home_section_layout FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.home_section_layout (id, sections)
 VALUES (
@@ -1126,7 +1162,7 @@ ALTER TABLE public.footer_settings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public select footer_settings" ON public.footer_settings;
 CREATE POLICY "Public select footer_settings" ON public.footer_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin modify footer_settings" ON public.footer_settings;
-CREATE POLICY "Admin modify footer_settings" ON public.footer_settings FOR ALL USING (true);
+CREATE POLICY "Admin modify footer_settings" ON public.footer_settings FOR ALL USING (public.is_active_admin()) WITH CHECK (public.is_active_admin());
 
 INSERT INTO public.footer_settings (
   id,

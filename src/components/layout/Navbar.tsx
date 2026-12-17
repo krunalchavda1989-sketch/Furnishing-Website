@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CORE_COLLECTIONS } from '../../data/categoriesData';
 import type { CategoryInfo, CategorySlug, SiteSettings, HeaderNavLink } from '../../types';
 import { DEFAULT_SITE_SETTINGS, DEFAULT_HEADER_NAV_LINKS } from '../../lib/supabase';
+import { sanitizeExternalUrl } from '../../utils/security';
 import {
   Menu,
   X,
@@ -90,7 +91,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleLinkClick = (link: HeaderNavLink) => {
     setIsMobileDrawerOpen(false);
     if (link.isExternal && link.target) {
-      window.open(link.target, '_blank', 'noopener,noreferrer');
+      const safeUrl = sanitizeExternalUrl(link.target);
+      if (safeUrl) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
       return;
     }
     if (link.hasMegaMenu || link.target === 'collections' || link.target === 'catalogue') {

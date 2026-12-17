@@ -37,6 +37,7 @@ import {
   DEFAULT_FOOTER_SETTINGS
 } from '../../lib/supabase';
 import { useToast } from '../ui/ToastNotification';
+import { sanitizeExternalUrl } from '../../utils/security';
 
 interface FooterProps {
   siteSettings?: SiteSettings;
@@ -121,8 +122,14 @@ export const Footer: React.FC<FooterProps> = ({
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || isSubmitting) return;
+    const lastSub = Number(sessionStorage.getItem('atelier_last_newsletter_ts') || '0');
+    if (Date.now() - lastSub < 15000) {
+      showToast('Please Wait', 'Please wait a few seconds before submitting again.', 'info');
+      return;
+    }
     setIsSubmitting(true);
     await subscribeNewsletterInSupabase(email, 'Footer Gazette');
+    sessionStorage.setItem('atelier_last_newsletter_ts', String(Date.now()));
     setSubscribed(true);
     showToast('Subscribed to Gazette', `Lookbook sent to ${email}`, 'success');
     setEmail('');
@@ -137,7 +144,10 @@ export const Footer: React.FC<FooterProps> = ({
       if (url.startsWith('mailto:') || url.startsWith('tel:')) {
         window.location.href = url;
       } else {
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const safeUrl = sanitizeExternalUrl(url);
+        if (safeUrl) {
+          window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        }
       }
       return;
     }
@@ -158,8 +168,8 @@ export const Footer: React.FC<FooterProps> = ({
   const handleShowroomCta = () => {
     const target = footerSettings.ctaButtonTarget || 'contact';
     if (target === 'external') {
-      const url = (footerSettings.ctaButtonUrl || '').trim();
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      const safeUrl = sanitizeExternalUrl(footerSettings.ctaButtonUrl);
+      if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer');
       return;
     }
     if (target === 'swatches') {

@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
 import type { MarketingSettings, CategorySlug, PageSEOConfig } from '../../types';
 import { DEFAULT_MARKETING_SETTINGS } from '../../lib/supabase';
+import {
+  isValidGa4Id,
+  isValidGtmId,
+  isValidMetaPixelId,
+  sanitizeCustomHtml
+} from '../../utils/security';
 
 interface MarketingRuntimeManagerProps {
   activeTab: string;
@@ -160,6 +166,7 @@ export const MarketingRuntimeManager: React.FC<MarketingRuntimeManagerProps> = (
     const measurementId = ga.measurementId.trim();
 
     if (ga.type === 'ga4') {
+      if (!isValidGa4Id(measurementId)) return;
       // 1. Inject gtag.js script if not present
       const scriptId = 'google-analytics-gtag';
       if (!document.getElementById(scriptId)) {
@@ -188,16 +195,16 @@ export const MarketingRuntimeManager: React.FC<MarketingRuntimeManagerProps> = (
         });
       }
     } else if (ga.type === 'gtm') {
+      if (!isValidGtmId(measurementId)) return;
       // Inject Google Tag Manager container
       const gtmScriptId = 'google-tag-manager-container';
       if (!document.getElementById(gtmScriptId)) {
         const script = document.createElement('script');
         script.id = gtmScriptId;
-        script.innerHTML = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${encodeURIComponent(measurementId)}');`;
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(measurementId)}`;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
         document.head.appendChild(script);
       }
 
@@ -222,6 +229,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
 
     const pixelId = pixel.pixelId.trim();
+    if (!isValidMetaPixelId(pixelId)) return;
     const pixelScriptId = 'meta-pixel-init';
 
     if (!document.getElementById(pixelScriptId)) {
@@ -274,44 +282,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       return;
     }
 
-    // 1. Execute & Inject Header Code in <head>
+    // 1. Inject sanitized non-script header metadata (scripts stripped for XSS protection)
     if (code.headerCode && code.headerCode.trim() !== '') {
-      const headerDiv = document.createElement('div');
-      headerDiv.id = headerContainerId;
-      headerDiv.style.display = 'none';
-      headerDiv.innerHTML = code.headerCode;
-      document.head.appendChild(headerDiv);
-
-      // Execute scripts if any exist within the injected HTML
-      const scripts = headerDiv.querySelectorAll('script');
-      scripts.forEach((oldScript) => {
-        const newScript = document.createElement('script');
-        Array.from(oldScript.attributes).forEach((attr) => {
-          newScript.setAttribute(attr.name, attr.value);
-        });
-        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-        oldScript.parentNode?.replaceChild(newScript, oldScript);
-      });
+      const safeHeader = sanitizeCustomHtml(code.headerCode);
+      if (safeHeader.trim()) {
+        const headerDiv = document.createElement('div');
+        headerDiv.id = headerContainerId;
+        headerDiv.style.display = 'none';
+        headerDiv.innerHTML = safeHeader;
+        document.head.appendChild(headerDiv);
+      }
     }
 
-    // 2. Execute & Inject Footer Code before </body>
+    // 2. Inject sanitized non-script footer markup (scripts stripped for XSS protection)
     if (code.footerCode && code.footerCode.trim() !== '') {
-      const footerDiv = document.createElement('div');
-      footerDiv.id = footerContainerId;
-      footerDiv.style.display = 'none';
-      footerDiv.innerHTML = code.footerCode;
-      document.body.appendChild(footerDiv);
-
-      // Execute scripts if any exist within footer injected HTML
-      const scripts = footerDiv.querySelectorAll('script');
-      scripts.forEach((oldScript) => {
-        const newScript = document.createElement('script');
-        Array.from(oldScript.attributes).forEach((attr) => {
-          newScript.setAttribute(attr.name, attr.value);
-        });
-        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-        oldScript.parentNode?.replaceChild(newScript, oldScript);
-      });
+      const safeFooter = sanitizeCustomHtml(code.footerCode);
+      if (safeFooter.trim()) {
+        const footerDiv = document.createElement('div');
+        footerDiv.id = footerContainerId;
+        footerDiv.style.display = 'none';
+        footerDiv.innerHTML = safeFooter;
+        document.body.appendChild(footerDiv);
+      }
     }
 
     return () => {

@@ -17,7 +17,7 @@ envContent.split('\n').forEach(line => {
 });
 
 const supabaseUrl = env.VITE_SUPABASE_URL;
-const serviceKey = env.VITE_SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_ANON_KEY;
 
 console.log('Connecting to Supabase at:', supabaseUrl);
 const supabase = createClient(supabaseUrl, serviceKey);

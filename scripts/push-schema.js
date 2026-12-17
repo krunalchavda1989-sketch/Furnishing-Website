@@ -12,7 +12,7 @@ const getEnv = (key) => {
 };
 
 const url = getEnv('VITE_SUPABASE_URL');
-const serviceKey = getEnv('VITE_SUPABASE_SERVICE_ROLE_KEY');
+const serviceKey = getEnv('SUPABASE_SERVICE_ROLE_KEY') || getEnv('VITE_SUPABASE_SERVICE_ROLE_KEY');
 
 console.log('Target Supabase URL:', url);
 console.log('Service Role Key Loaded:', Boolean(serviceKey));

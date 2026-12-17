@@ -30,12 +30,9 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
     setIsSubmitting(false);
 
     if (user) {
-      if (rememberMe) {
-        localStorage.setItem('atelier_admin_session', JSON.stringify(user));
-      }
       onLoginSuccess(user);
     } else {
-      setError(loginErr || 'Invalid Master Admin Credentials.');
+      setError(loginErr || 'Invalid email or password.');
     }
   };
 

@@ -111,6 +111,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     e.preventDefault();
     if (!formState.fullName || !formState.email) return;
 
+    const lastSubmit = Number(sessionStorage.getItem('atelier_last_inquiry_ts') || '0');
+    if (Date.now() - lastSubmit < 30000) {
+      showToast('Please Wait', 'Please wait 30 seconds before submitting another inquiry.', 'info');
+      return;
+    }
+
     setIsSubmitting(true);
 
     const categoryTitle =
@@ -126,6 +132,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       message: formState.message || 'Consultation request submitted from website contact portal.'
     });
 
+    sessionStorage.setItem('atelier_last_inquiry_ts', String(Date.now()));
     setIsSubmitting(false);
     showToast('Inquiry Submitted', 'Our head drapery specialist will contact you within 24 hours.', 'success');
     setSubmitted(true);

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, Trash2, Link as LinkIcon, Sparkles, Check } from 'lucide-react';
 import { useToast } from './ToastNotification';
+import { isAllowedImageUpload, isAllowedImageUrl } from '../../utils/security';
 
 interface ImageUploaderProps {
   value: string;
@@ -32,13 +33,9 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const handleFileChange = (file: File) => {
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      showToast('Invalid File Type', 'Please upload a valid image file (JPEG, PNG, WEBP, etc.)', 'error');
-      return;
-    }
-
-    if (file.size > 8 * 1024 * 1024) {
-      showToast('File Too Large', 'Please select an image smaller than 8MB for optimal performance.', 'error');
+    const check = isAllowedImageUpload(file);
+    if (!check.valid) {
+      showToast('Invalid Image File', check.error || 'Unsupported image file.', 'error');
       return;
     }
 
@@ -81,12 +78,16 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleUrlApply = (e: React.FormEvent) => {
     e.preventDefault();
-    if (urlInput.trim()) {
-      onChange(urlInput.trim());
-      setFileName('');
-      setFileSize('');
-      showToast('Image URL Applied', 'External web image linked successfully.', 'info');
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (!isAllowedImageUrl(trimmed)) {
+      showToast('Invalid Image URL', 'Only valid http(s) URLs or raster data URIs are permitted.', 'error');
+      return;
     }
+    onChange(trimmed);
+    setFileName('');
+    setFileSize('');
+    showToast('Image URL Applied', 'External web image linked successfully.', 'info');
   };
 
   const handleRemove = () => {

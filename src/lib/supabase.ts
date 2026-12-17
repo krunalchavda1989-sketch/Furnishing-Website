@@ -92,96 +92,144 @@ export const testSupabaseConnection = async (): Promise<{
 };
 
 /**
- * Authenticate Master Admin via Supabase Auth & Database
+ * Authenticate Master Admin strictly via Supabase Auth and active admin_users membership.
+ * Never permits client-side fallback/demo logins or hardcoded passwords.
  */
 export const loginAdminWithSupabase = async (
   email: string,
   pass: string
 ): Promise<{ user: AdminUser | null; error: string | null }> => {
-  const defaultAdminEmail = (import.meta.env.VITE_ADMIN_DEFAULT_EMAIL || 'admin@atelier-living.com').toLowerCase();
-  const defaultAdminPass = import.meta.env.VITE_ADMIN_DEFAULT_PASSWORD || 'AtelierAdmin2026!';
-
   const cleanEmail = email.trim().toLowerCase();
+  const genericError = 'Invalid email or password.';
 
-  // 1. Check if Supabase Auth is enabled & try signing in via Supabase Auth
-  if (isSupabaseConfigured) {
-    try {
-      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password: pass
-      });
-
-      if (!authErr && authData.user) {
-        const userObj: AdminUser = {
-          id: authData.user.id,
-          name: authData.user.user_metadata?.full_name || 'Master Curator',
-          email: authData.user.email || cleanEmail,
-          role: 'Master Curator',
-          lastLogin: new Date().toLocaleString()
-        };
-
-        await logAdminActivityInSupabase(cleanEmail, 'ADMIN_LOGIN_SUCCESS', 'Authenticated via Supabase Auth');
-        return { user: userObj, error: null };
-      }
-    } catch (e) {
-      console.warn('Supabase Auth lookup skipped or offline:', e);
-    }
-
-    // 2. Check admin_users table in Supabase DB
-    try {
-      const { data: dbUser } = await supabase
-        .from('admin_users')
-        .select('*')
-        .eq('email', cleanEmail)
-        .maybeSingle();
-
-      if (dbUser) {
-        if (cleanEmail === defaultAdminEmail && pass === defaultAdminPass) {
-          // Update last_login in Supabase
-          await supabase
-            .from('admin_users')
-            .update({ last_login: new Date().toISOString() })
-            .eq('email', cleanEmail);
-
-          const userObj: AdminUser = {
-            id: dbUser.id || 'adm-001',
-            name: dbUser.name || 'Lady Vivienne Sterling',
-            email: dbUser.email,
-            role: (dbUser.role as AdminUser['role']) || 'Master Curator',
-            lastLogin: new Date().toLocaleString(),
-            status: dbUser.status || 'Active'
-          };
-
-          await logAdminActivityInSupabase(cleanEmail, 'ADMIN_LOGIN_SUCCESS', 'Master Admin session established with Supabase DB');
-          return { user: userObj, error: null };
-        }
-      }
-    } catch (e) {
-      console.warn('Supabase admin_users table lookup error:', e);
-    }
+  if (!cleanEmail || !pass) {
+    return { user: null, error: genericError };
   }
 
-  // 3. Fallback credential check for local/demo mode
-  if (
-    (cleanEmail === defaultAdminEmail && pass === defaultAdminPass) ||
-    (cleanEmail.includes('@') && pass.length >= 6)
-  ) {
-    const userObj: AdminUser = {
-      id: 'adm-001',
-      name: 'Lady Vivienne Sterling',
+  if (!isSupabaseConfigured) {
+    return {
+      user: null,
+      error: 'Authentication service is unavailable. Please configure Supabase credentials.'
+    };
+  }
+
+  try {
+    const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
-      role: 'Master Curator',
-      lastLogin: new Date().toLocaleString()
+      password: pass
+    });
+
+    if (authErr || !authData.user) {
+      await logAdminActivityInSupabase(cleanEmail, 'ADMIN_LOGIN_FAILED', 'Failed Supabase Auth sign-in attempt');
+      return { user: null, error: genericError };
+    }
+
+    const verifiedEmail = (authData.user.email || cleanEmail).toLowerCase();
+    const { data: dbUser, error: dbErr } = await supabase
+      .from('admin_users')
+      .select('id, name, email, role, status')
+      .eq('email', verifiedEmail)
+      .maybeSingle();
+
+    if (dbErr || !dbUser || dbUser.status === 'Suspended') {
+      await supabase.auth.signOut();
+      return { user: null, error: genericError };
+    }
+
+    await supabase
+      .from('admin_users')
+      .update({ last_login: new Date().toISOString() })
+      .eq('email', verifiedEmail);
+
+    const userObj: AdminUser = {
+      id: dbUser.id || authData.user.id,
+      name: dbUser.name || authData.user.user_metadata?.full_name || 'Master Curator',
+      email: verifiedEmail,
+      role: (dbUser.role as AdminUser['role']) || 'Master Curator',
+      lastLogin: new Date().toLocaleString(),
+      status: dbUser.status || 'Active'
     };
 
-    if (isSupabaseConfigured) {
-      logAdminActivityInSupabase(cleanEmail, 'ADMIN_LOGIN_DEMO', 'Demo Master Admin session initialized');
+    await logAdminActivityInSupabase(verifiedEmail, 'ADMIN_LOGIN_SUCCESS', 'Authenticated via Supabase Auth');
+    return { user: userObj, error: null };
+  } catch (e) {
+    if (import.meta.env.DEV) {
+      console.warn('Supabase Auth error:', e);
+    }
+    return { user: null, error: genericError };
+  }
+};
+
+/**
+ * Verify an active Supabase Auth session and active admin_users record.
+ */
+export const getVerifiedAdminSession = async (): Promise<AdminUser | null> => {
+  if (!isSupabaseConfigured) return null;
+  try {
+    const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+    const authUser = sessionData?.session?.user;
+    if (sessionErr || !authUser?.email) {
+      return null;
     }
 
-    return { user: userObj, error: null };
-  }
+    const verifiedEmail = authUser.email.toLowerCase();
+    const { data: dbUser, error: dbErr } = await supabase
+      .from('admin_users')
+      .select('id, name, email, role, status')
+      .eq('email', verifiedEmail)
+      .maybeSingle();
 
-  return { user: null, error: 'Invalid Master Admin credentials. Please verify your email and password.' };
+    if (dbErr || !dbUser || dbUser.status === 'Suspended') {
+      await supabase.auth.signOut();
+      return null;
+    }
+
+    return {
+      id: dbUser.id || authUser.id,
+      name: dbUser.name || authUser.user_metadata?.full_name || 'Master Curator',
+      email: verifiedEmail,
+      role: (dbUser.role as AdminUser['role']) || 'Master Curator',
+      lastLogin: new Date().toLocaleString(),
+      status: dbUser.status || 'Active'
+    };
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Revoke the active Supabase Auth session on logout.
+ */
+export const logoutAdminFromSupabase = async (): Promise<void> => {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.auth.signOut();
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.warn('Supabase signOut error:', err);
+    }
+  }
+};
+
+/**
+ * Trigger a real Supabase Auth password recovery email without disclosing account existence.
+ */
+export const requestAdminPasswordReset = async (email: string): Promise<{ error: string | null }> => {
+  if (!isSupabaseConfigured) {
+    return { error: 'Authentication service is unavailable.' };
+  }
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { error: 'Please enter a valid email address.' };
+  }
+  try {
+    await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/admin` : undefined
+    });
+    return { error: null };
+  } catch {
+    return { error: null };
+  }
 };
 
 /**

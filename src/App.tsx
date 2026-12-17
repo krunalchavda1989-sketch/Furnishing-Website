@@ -43,7 +43,10 @@ import {
   fetchHomeSectionLayoutFromSupabase,
   getCachedHomeSectionLayout,
   fetchFooterSettingsFromSupabase,
-  getCachedFooterSettings
+  getCachedFooterSettings,
+  supabase,
+  getVerifiedAdminSession,
+  logoutAdminFromSupabase
 } from './lib/supabase';
 import { PROJECTS_DATA } from './data/projectsData';
 import type {
@@ -305,17 +308,30 @@ export function App() {
       setActiveCategorySlug(route.categorySlug);
     }
 
-    const savedSession = localStorage.getItem('atelier_admin_session') || localStorage.getItem('maison_admin_session');
-    if (savedSession) {
-      try {
-        setAdminUser(JSON.parse(savedSession));
-      } catch {
-        localStorage.removeItem('atelier_admin_session');
-        localStorage.removeItem('maison_admin_session');
+    // Clear any legacy client-only session keys and verify real Supabase Auth session
+    localStorage.removeItem('atelier_admin_session');
+    localStorage.removeItem('maison_admin_session');
+
+    let isMounted = true;
+    getVerifiedAdminSession().then((verifiedUser) => {
+      if (isMounted) setAdminUser(verifiedUser);
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        if (isMounted) setAdminUser(null);
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        getVerifiedAdminSession().then((verifiedUser) => {
+          if (isMounted) setAdminUser(verifiedUser);
+        });
       }
-    }
+    });
 
     loadAllData();
+    return () => {
+      isMounted = false;
+      authListener?.subscription?.unsubscribe();
+    };
   }, [loadAllData]);
 
   // Reload data whenever activeTab changes
@@ -508,7 +524,8 @@ export function App() {
     }
   };
 
-  const handleAdminLogout = () => {
+  const handleAdminLogout = async () => {
+    await logoutAdminFromSupabase();
     setAdminUser(null);
     localStorage.removeItem('atelier_admin_session');
     localStorage.removeItem('maison_admin_session');
