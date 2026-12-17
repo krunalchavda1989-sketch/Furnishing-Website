@@ -26,12 +26,12 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ slides, children }) => {
         key={currentScene.id}
         src={currentScene.image}
         alt={currentScene.title}
-        className="absolute inset-0 w-full h-full object-cover object-center filter brightness-90 animate-in fade-in duration-700"
+        className="absolute inset-0 w-full h-full object-cover object-center brightness-105 animate-in fade-in duration-700"
       />
 
-      {/* Directional Luxury Dark Gradient Overlays for Editorial Legibility */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0F1714]/95 via-[#0F1714]/75 to-[#0F1714]/25" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0F1714]/85 via-transparent to-[#0F1714]/45" />
+      {/* Light Directional Gradient Overlays for Left Text Legibility Only */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0F1714]/80 via-[#0F1714]/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0F1714]/45 via-transparent to-transparent" />
 
       {/* Interactive Material Hotspot Pins (Positioned over Right Showcase Area on Desktop) */}
       <div className="hidden lg:block absolute inset-y-0 right-0 w-1/2 pointer-events-none z-20">
