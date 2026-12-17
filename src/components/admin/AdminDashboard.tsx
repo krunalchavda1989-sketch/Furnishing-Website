@@ -4822,6 +4822,100 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
+                {/* Browser Favicon Card */}
+                <div className="bg-[#163129]/60 backdrop-blur-xl border border-[#C9A56A]/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+                  <div className="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <Globe className="w-5 h-5 text-[#C9A56A]" />
+                        <span>Site Favicon (Browser Tab Icon)</span>
+                      </h3>
+                      <p className="text-xs text-[#8C9A90]">
+                        Upload or link a square icon displayed in browser tabs, bookmarks, and search results.
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#C9A56A] uppercase tracking-widest">
+                      Recommended: 64×64 PNG / WEBP
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div className="lg:col-span-4 space-y-3">
+                      <label className="text-[10px] uppercase font-bold text-[#8C9A90] block">
+                        Browser Tab Preview
+                      </label>
+
+                      <div className="p-4 rounded-xl bg-[#0F1714] border border-dashed border-[#C9A56A]/40 space-y-3">
+                        {/* Simulated Browser Tab */}
+                        <div className="flex items-center gap-2.5 px-3 py-2 rounded-t-lg bg-[#1C2A24] border border-white/10 max-w-full">
+                          <img
+                            src={siteSettingsForm.faviconUrl || '/favicon.svg'}
+                            alt="Favicon Preview"
+                            className="w-4 h-4 rounded-sm object-contain shrink-0"
+                          />
+                          <span className="text-[11px] text-white/90 font-medium truncate">
+                            {siteSettingsForm.headerLogoTitle || 'Atelier Living'} — Bespoke Furnishings
+                          </span>
+                        </div>
+
+                        {/* Enlarged Icon Check */}
+                        <div className="flex items-center gap-3 pt-1">
+                          <div className="w-12 h-12 rounded-xl bg-[#163129] border border-white/10 flex items-center justify-center p-2 shrink-0">
+                            <img
+                              src={siteSettingsForm.faviconUrl || '/favicon.svg'}
+                              alt="Favicon 48px"
+                              className="w-8 h-8 object-contain"
+                            />
+                          </div>
+                          <div className="text-[11px] text-[#8C9A90] leading-relaxed">
+                            <span className="text-white font-semibold block">
+                              {siteSettingsForm.faviconUrl ? 'Custom Favicon Active' : 'Default Atelier SVG Active'}
+                            </span>
+                            Updates live across all pages when published.
+                          </div>
+                        </div>
+                      </div>
+
+                      {siteSettingsForm.faviconUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setSiteSettingsForm({ ...siteSettingsForm, faviconUrl: '' })}
+                          className="w-full py-2 rounded-xl bg-red-950/40 border border-red-500/30 text-red-300 text-xs font-semibold hover:bg-red-900/60 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Reset to Default Favicon</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-8 space-y-4">
+                      <div>
+                        <label className="text-[10px] uppercase font-bold text-[#8C9A90] block mb-1">
+                          Favicon Image URL
+                        </label>
+                        <input
+                          type="url"
+                          value={siteSettingsForm.faviconUrl || ''}
+                          onChange={(e) =>
+                            setSiteSettingsForm({ ...siteSettingsForm, faviconUrl: e.target.value })
+                          }
+                          placeholder="https://... or upload icon below"
+                          className="w-full p-3 rounded-xl bg-[#0F1714]/60 border border-white/15 text-xs text-white focus:border-[#C9A56A] focus:outline-none"
+                        />
+                      </div>
+
+                      <ImageUploader
+                        value={siteSettingsForm.faviconUrl || ''}
+                        onChange={(url: string) =>
+                          setSiteSettingsForm({ ...siteSettingsForm, faviconUrl: url })
+                        }
+                        label="Upload Favicon Image (PNG, JPG, WEBP, AVIF)"
+                        aspectRatio="square"
+                      />
+                    </div>
+                  </div>
+                </div>
+
               </div>
             )}
 

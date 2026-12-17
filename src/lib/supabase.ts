@@ -753,6 +753,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   headerLogoMonogram: 'A',
   headerLogoTitle: 'Atelier Living',
   headerLogoSubtitle: 'Designed For Inspired Living',
+  faviconUrl: '',
 
   // Header Styling & Layout Options
   collectionCardStyle: 'arch-atelier',
@@ -1176,6 +1177,10 @@ export const fetchSiteSettingsFromSupabase = async (): Promise<SiteSettings> => 
           headerLogoMonogram: data.header_logo_monogram || DEFAULT_SITE_SETTINGS.headerLogoMonogram,
           headerLogoTitle: data.header_logo_title || DEFAULT_SITE_SETTINGS.headerLogoTitle,
           headerLogoSubtitle: data.header_logo_subtitle || DEFAULT_SITE_SETTINGS.headerLogoSubtitle,
+          faviconUrl:
+            data.favicon_url ||
+            (typeof window !== 'undefined' ? localStorage.getItem('atelier_favicon_url') || '' : '') ||
+            DEFAULT_SITE_SETTINGS.faviconUrl,
 
           // Header Styling & Layout Options
           collectionCardStyle:
@@ -1306,6 +1311,7 @@ export const updateSiteSettingsInSupabase = async (
   try {
     if (typeof window !== 'undefined') {
       localStorage.setItem('atelier_site_settings', JSON.stringify(settings));
+      localStorage.setItem('atelier_favicon_url', settings.faviconUrl || '');
       if (settings.collectionCardStyle) {
         localStorage.setItem('atelier_collection_card_style', settings.collectionCardStyle);
       }
@@ -1349,6 +1355,7 @@ export const updateSiteSettingsInSupabase = async (
         header_logo_monogram: settings.headerLogoMonogram,
         header_logo_title: settings.headerLogoTitle,
         header_logo_subtitle: settings.headerLogoSubtitle,
+        favicon_url: settings.faviconUrl || '',
 
         // Header Styling & Layout Options
         collection_card_style: settings.collectionCardStyle || 'arch-atelier',

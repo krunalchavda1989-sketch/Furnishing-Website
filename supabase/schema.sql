@@ -226,6 +226,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   header_height TEXT DEFAULT 'standard',
   header_alignment TEXT DEFAULT 'center',
   header_logo_height INT DEFAULT 40,
+  favicon_url TEXT DEFAULT '',
   header_sticky BOOLEAN DEFAULT true,
   header_background_style TEXT DEFAULT 'emerald',
   header_border_bottom TEXT DEFAULT 'gold',

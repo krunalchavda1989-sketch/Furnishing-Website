@@ -67,6 +67,7 @@ import type {
   FooterSettings
 } from './types';
 import type { AdminUser } from './types/adminTypes';
+import { isAllowedImageUrl } from './utils/security';
 
 /**
  * Route parser helper to resolve URL pathname to application tab & category slug
@@ -436,6 +437,24 @@ export function App() {
       window.removeEventListener('atelier_footer_updated', handleFooterUpdated);
     };
   }, []);
+
+  // Dynamically sync browser tab favicon from siteSettings
+  useEffect(() => {
+    const rawUrl = (siteSettings.faviconUrl || '').trim();
+    const safeHref = rawUrl && isAllowedImageUrl(rawUrl) ? rawUrl : '/favicon.svg';
+    let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    if (safeHref === '/favicon.svg') {
+      link.type = 'image/svg+xml';
+    } else {
+      link.removeAttribute('type');
+    }
+    link.href = safeHref;
+  }, [siteSettings.faviconUrl]);
 
   // Listen to popstate (browser Back / Forward buttons) to seamlessly sync tab & view
   useEffect(() => {

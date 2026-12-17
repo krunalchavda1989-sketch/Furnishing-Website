@@ -149,6 +149,7 @@ export interface SiteSettings {
   headerLogoMonogram: string;
   headerLogoTitle: string;
   headerLogoSubtitle: string;
+  faviconUrl?: string;
 
   // Header Styling & Layout Options
   collectionCardStyle?: CollectionCardStyle;
