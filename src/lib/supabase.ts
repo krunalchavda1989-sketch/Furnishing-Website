@@ -4400,14 +4400,6 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
       isExternal: false,
       isVisible: true,
       order: 1
-    },
-    {
-      id: 'fb-3',
-      label: 'Master Admin Portal',
-      target: 'admin',
-      isExternal: false,
-      isVisible: true,
-      order: 2
     }
   ]
 };

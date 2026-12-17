@@ -201,7 +201,7 @@ export const Footer: React.FC<FooterProps> = ({
     (l) => l.isVisible !== false && l.label.trim().length > 0
   );
   const visibleBottomLinks = (footerSettings.bottomLinks || []).filter(
-    (l) => l.isVisible !== false && l.label.trim().length > 0
+    (l) => l.isVisible !== false && l.label.trim().length > 0 && l.target !== 'admin'
   );
 
   const effectiveAddress =
@@ -521,11 +521,7 @@ export const Footer: React.FC<FooterProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => handleFooterLinkAction(link)}
-                className={
-                  link.target === 'admin'
-                    ? 'text-[#C9A56A] font-bold hover:underline flex items-center gap-1 cursor-pointer'
-                    : 'hover:text-[#C9A56A] transition-colors cursor-pointer'
-                }
+                className="hover:text-[#C9A56A] transition-colors cursor-pointer"
               >
                 <span>{link.label}</span>
               </button>

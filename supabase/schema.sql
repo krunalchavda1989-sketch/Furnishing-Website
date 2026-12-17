@@ -1194,8 +1194,7 @@ VALUES (
   ]'::jsonb,
   '[
     { "id": "fb-1", "label": "Craft Philosophy", "target": "story", "isVisible": true, "order": 0 },
-    { "id": "fb-2", "label": "Private Consultation", "target": "contact", "isVisible": true, "order": 1 },
-    { "id": "fb-3", "label": "Master Admin Portal", "target": "admin", "isVisible": true, "order": 2 }
+    { "id": "fb-2", "label": "Private Consultation", "target": "contact", "isVisible": true, "order": 1 }
   ]'::jsonb
 )
 ON CONFLICT (id) DO UPDATE SET

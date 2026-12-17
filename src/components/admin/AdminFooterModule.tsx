@@ -53,7 +53,6 @@ const DESTINATION_OPTIONS = [
   { value: 'section:why-atelier-living', label: 'Home -> Why Atelier Living Section' },
   { value: 'section:designers-architects', label: 'Home -> For Professionals / Architects Section' },
   { value: 'section:final-call-to-action', label: 'Home -> Final Call To Action Section' },
-  { value: 'admin', label: 'Master Admin Portal (/admin)' },
   { value: 'external', label: 'External / Custom URL' }
 ];
 
