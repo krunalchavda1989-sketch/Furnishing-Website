@@ -49,6 +49,7 @@ interface HomePageProps {
 }
 
 const FULL_BLEED_SECTIONS = new Set<HomeSectionId>([
+  'hero',
   'brand-story',
   'atelier-experience',
   'why-atelier',
@@ -146,30 +147,31 @@ export const HomePage: React.FC<HomePageProps> = ({
     orderedSections.length > 0 &&
     FULL_BLEED_SECTIONS.has(orderedSections[orderedSections.length - 1].id);
 
-  const renderSectionById = (id: HomeSectionId, isFirst: boolean): React.ReactNode => {
+  const renderSectionById = (id: HomeSectionId): React.ReactNode => {
     switch (id) {
       case 'hero':
         return (
-          <section
-            className={`relative ${isFirst ? 'pt-28 sm:pt-36' : 'pt-2'} px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto`}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Editorial Copy */}
-              <div className="lg:col-span-5 space-y-6">
-                <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full border border-[#C9A56A]/40 bg-[#C9A56A]/10 text-xs text-[#C9A56A] uppercase tracking-widest font-semibold">
+          <section className="relative w-full">
+            <HeroCanvas slides={heroSlides}>
+              <div className="space-y-6">
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border border-[#C9A56A]/50 bg-[#0F1714]/60 backdrop-blur-md text-xs text-[#C9A56A] uppercase tracking-widest font-semibold">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>ATELIER LIVING</span>
                 </div>
 
-                <h1 className="font-serif text-4xl sm:text-6xl text-[#0F1714] leading-[1.15] font-normal">
-                  Beautiful Spaces. <span className="italic font-subserif gold-gradient-text block sm:inline">Thoughtfully Furnished.</span>
+                <h1 className="font-serif text-4xl sm:text-6xl lg:text-[64px] text-white leading-[1.12] font-normal drop-shadow-lg">
+                  Beautiful Spaces.{' '}
+                  <span className="italic font-subserif gold-gradient-text block sm:inline">
+                    Thoughtfully Furnished.
+                  </span>
                 </h1>
 
-                <p className="text-sm sm:text-base font-semibold text-[#0F1714] tracking-wide">
-                  Bespoke Furnishings <span className="text-[#C9A56A] font-light mx-1">|</span> Timeless Elegance <span className="text-[#C9A56A] font-light mx-1">|</span> Exceptional Comfort
+                <p className="text-sm sm:text-base font-semibold text-[#E9DFD1] tracking-wide">
+                  Bespoke Furnishings <span className="text-[#C9A56A] font-light mx-1">|</span> Timeless Elegance{' '}
+                  <span className="text-[#C9A56A] font-light mx-1">|</span> Exceptional Comfort
                 </p>
 
-                <div className="space-y-3 text-sm sm:text-base text-[#2C3A33] font-light leading-relaxed max-w-lg">
+                <div className="space-y-3 text-sm sm:text-base text-[#E9DFD1]/90 font-light leading-relaxed max-w-xl">
                   <p>
                     Transform your interiors with thoughtfully curated fabrics, beautifully tailored drapes, custom upholstery, luxurious wallpapers, rugs and mattresses.
                   </p>
@@ -185,45 +187,40 @@ export const HomePage: React.FC<HomePageProps> = ({
                       if (el) {
                         el.scrollIntoView({ behavior: 'smooth' });
                       } else {
-                        onNavigate('category', 'fabrics');
+                        onNavigate('collections');
                       }
                     }}
-                    className="px-8 py-4 rounded-full bg-[#0F1714] text-[#E9DFD1] hover:bg-[#C9A56A] hover:text-[#0F1714] transition-all text-xs font-bold uppercase tracking-widest flex items-center justify-center space-x-3 shadow-xl group cursor-pointer"
+                    className="px-8 py-4 rounded-full bg-[#C9A56A] text-[#0F1714] hover:bg-[#E6C894] transition-all text-xs font-bold uppercase tracking-widest flex items-center justify-center space-x-3 shadow-xl group cursor-pointer"
                   >
                     <span>Explore Our Collections</span>
-                    <ArrowRight className="w-4 h-4 text-[#C9A56A] group-hover:text-[#0F1714] transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#0F1714] group-hover:translate-x-1 transition-transform" />
                   </button>
 
                   <button
                     onClick={() => onNavigate('contact')}
-                    className="px-8 py-4 rounded-full border border-[#C9A56A] text-[#0F1714] hover:bg-[#C9A56A]/15 transition-all text-xs font-semibold uppercase tracking-widest flex items-center justify-center space-x-2 cursor-pointer"
+                    className="px-8 py-4 rounded-full border border-[#C9A56A]/80 bg-[#0F1714]/50 backdrop-blur-md text-white hover:bg-[#C9A56A]/20 transition-all text-xs font-semibold uppercase tracking-widest flex items-center justify-center space-x-2 cursor-pointer"
                   >
                     <span>Book a Consultation</span>
                   </button>
                 </div>
 
                 {/* Micro Stats */}
-                <div className="pt-6 grid grid-cols-3 gap-4 border-t border-[#8C9A90]/40 text-xs">
+                <div className="pt-6 grid grid-cols-3 gap-4 border-t border-white/15 text-xs max-w-lg">
                   <div>
-                    <strong className="block font-serif text-xl text-[#0F1714]">1898</strong>
-                    <span className="text-[#8C9A90] text-[11px] uppercase tracking-wider">Atelier Legacy</span>
+                    <strong className="block font-serif text-xl text-white">1898</strong>
+                    <span className="text-[#C9A56A] text-[11px] uppercase tracking-wider">Atelier Legacy</span>
                   </div>
                   <div>
-                    <strong className="block font-serif text-xl text-[#0F1714]">8</strong>
-                    <span className="text-[#8C9A90] text-[11px] uppercase tracking-wider">Craft Archives</span>
+                    <strong className="block font-serif text-xl text-white">8</strong>
+                    <span className="text-[#C9A56A] text-[11px] uppercase tracking-wider">Craft Archives</span>
                   </div>
                   <div>
-                    <strong className="block font-serif text-xl text-[#0F1714]">100%</strong>
-                    <span className="text-[#8C9A90] text-[11px] uppercase tracking-wider">Bespoke Mill Sourcing</span>
+                    <strong className="block font-serif text-xl text-white">100%</strong>
+                    <span className="text-[#C9A56A] text-[11px] uppercase tracking-wider">Bespoke Mill Sourcing</span>
                   </div>
                 </div>
               </div>
-
-              {/* Right Professional Furnishing Showcase */}
-              <div className="lg:col-span-7">
-                <HeroCanvas slides={heroSlides} />
-              </div>
-            </div>
+            </HeroCanvas>
           </section>
         );
 
@@ -551,7 +548,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         }
         return (
           <div key={item.id} className={wrapperClass}>
-            {renderSectionById(item.id, isFirst)}
+            {renderSectionById(item.id)}
           </div>
         );
       })}
