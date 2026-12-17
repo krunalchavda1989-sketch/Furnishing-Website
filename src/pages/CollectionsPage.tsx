@@ -20,40 +20,47 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   );
 
   return (
-    <div className="pt-28 sm:pt-36 pb-24 space-y-16 bg-[#FDFBF7]">
-      {/* Back Navigation & Portfolio Link */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <button
-          onClick={() => onNavigate('home')}
-          className="inline-flex items-center space-x-2 text-xs uppercase tracking-widest font-semibold text-[#8C9A90] hover:text-[#C9A56A] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
-        </button>
+    <div className="pb-24 space-y-16 bg-[#FDFBF7]">
+      {/* Full-Width Collections Hero Banner Starting Directly Below Header */}
+      <section className="relative w-full overflow-hidden bg-[#0F1714] pt-28 sm:pt-32 pb-16 sm:pb-20 border-b border-[#C9A56A]/30 shadow-2xl">
+        <img
+          src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85"
+          alt="Atelier Living Curated Collections"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-90"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0F1714]/95 via-[#0F1714]/80 to-[#0F1714]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0F1714]/90 via-transparent to-[#0F1714]/55" />
 
-        <button
-          onClick={() => onNavigate('projects')}
-          className="inline-flex items-center space-x-2 text-xs uppercase tracking-widest font-semibold text-[#C9A56A] hover:underline transition-colors cursor-pointer"
-        >
-          <span>View Projects Portfolio &rarr;</span>
-        </button>
-      </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Top Breadcrumb Bar */}
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => onNavigate('home')}
+              className="inline-flex items-center space-x-2 text-xs uppercase tracking-widest font-semibold text-[#D4DDD8] hover:text-[#C9A56A] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Home</span>
+            </button>
 
-      {/* Collections Hero Header */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-[#0F1714] border border-[#C9A56A]/30 p-8 sm:p-14 shadow-2xl">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(201,165,106,0.18),transparent_55%)] pointer-events-none" />
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <button
+              onClick={() => onNavigate('projects')}
+              className="inline-flex items-center space-x-2 text-xs uppercase tracking-widest font-semibold text-[#C9A56A] hover:underline transition-colors cursor-pointer"
+            >
+              <span>View Projects Portfolio &rarr;</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-2xl space-y-4">
               <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#C9A56A] font-semibold">
                 <Compass className="w-4 h-4" />
                 <span>OUR COLLECTIONS • {activeCollections.length} CURATED ARCHIVE{activeCollections.length === 1 ? '' : 'S'}</span>
               </span>
-              <h1 className="font-serif text-4xl sm:text-6xl text-white font-normal leading-tight">
+              <h1 className="font-serif text-4xl sm:text-6xl text-white font-normal leading-tight drop-shadow-lg">
                 Everything Your Space{' '}
                 <span className="italic font-subserif gold-gradient-text">Deserves</span>
               </h1>
-              <p className="text-sm sm:text-base text-[#D4DDD8] font-light leading-relaxed">
+              <p className="text-sm sm:text-base text-[#E9DFD1]/90 font-light leading-relaxed">
                 Explore our complete suite of bespoke furnishing collections—from tailored window drapes and European upholstery fabrics to artisan rugs, wallcoverings, sleep comfort, and custom interior solutions.
               </p>
             </div>
